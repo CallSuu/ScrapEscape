@@ -154,3 +154,10 @@ renderScreen/renderActionButtons/errorText는 앞으로 작성할 화면의 함�
 상시 탐색 안내는 숨기고 돌아가기 버튼 아래의 탐색 안내 버튼으로 exploration-guide 모달을 연다. 도시 배경은 유지하되 inert 처리하고 기존 X/Escape/포커스 관리로 닫는다. 닫기는 서버 변경 없이 exploration으로 복귀한다. 안내는 현재 /screen의 공통 비용·확률·위험 값을 사용한다. API 추가 없음.
 
 획득 가능한 재료는 공통 SVG를 각 이름 위에 표시한다. 세 해상도에서 안내 버튼 위치/열기·닫기/배경 차단/안내 확률/후보 이미지 decode·위쪽 배치를 실제 Chrome에서 확인했다. JavaScript75개 및 bootJar 통과. work/guide-dialog-browser.log 참고.
+
+
+### 보관함 행동 완료 후 선택 해제
+
+Context.getSelectionVersion()은 현재 보관함에서 이동·세척·폐기의 변경 응답과 최신 screen이 모두 확정된 뒤 증가한다. 단일·일괄 및 RETRY 성공에 동일하게 적용한다. safe-zone View는 render 시 버전 변경을 감지해 선택 Set과 폐기 확인을 초기화한다. 오류·미확정·단순 조회에는 증가하지 않으며, 보관함 창과 현재 스크롤은 유지한다. 다른 화면으로 이미 이동했다면 늦은 성공은 영향을 주지 않는다.
+
+검증: JavaScript76개 통과·bootJar 성공. 성공6종/오류/미확정/재시도와 보관함 유지 회귀 검증. 실제 브라우저 클릭 재검증은 이번 작업에 포함하지 않았다.

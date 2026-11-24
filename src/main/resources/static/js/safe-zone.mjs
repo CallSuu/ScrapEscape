@@ -77,6 +77,7 @@ export function treatmentSummary(preview, screen) {
 
 export function createSafeZoneView(root, context) {
   const abort = new AbortController();
+  let selectionVersion = context.getSelectionVersion?.() || 0;
   let gameId = null, selectedIds = new Set(), discardIds = [], hours = 6, gridSignature = '', repairSignature = '';
   root.innerHTML = `<section class="se-safe" aria-label="비행기 안전지대">
     <aside class="se-safe__survival"><section><h3>생존 상태</h3><p data-info="status"></p><p data-info="supplies"></p></section>
@@ -124,6 +125,8 @@ export function createSafeZoneView(root, context) {
       root.querySelector('.se-safe').hidden = false;
       root.querySelector('.se-safe').dataset.area = context.getPanel()?.area || 'all';
       const s = screen.state;
+      const completed = context.getSelectionVersion?.() || 0;
+      if (completed !== selectionVersion) { selectionVersion = completed; selectedIds.clear(); discardIds = []; }
       if (gameId !== s.gameId) { gameId = s.gameId; selectedIds.clear(); discardIds = []; hours = 6; gridSignature = ''; repairSignature = ''; }
       for (const id of selectedIds) if (!safeSelection(screen,id)) selectedIds.delete(id);
       const selectedId = selectedIds.size===1?[...selectedIds][0]:null;

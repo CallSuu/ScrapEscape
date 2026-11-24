@@ -1,6 +1,6 @@
 # Scrap Escape 프론트엔드 개발 명세서 — 팀원 담당
 
-담당: **B — 팀원** · 기준일:2026-10-27 · 분업 계약v1.10 · 공통 계약 SHA-256 앞16자:`8db89bd96d7cb378`
+담당: **B — 팀원** · 기준일:2026-10-27 · 분업 계약v1.10 · 공통 계약 SHA-256 앞16자:`82c8e31d33c99cce`
 
 현재 실행 방식(2026-10-27): 사용자의 추가 요청으로 기존 팀원 담당도 이 채팅에서 구현했다. 같은 frontend/main-exploration 브랜치의 실제 제품 모듈을 사용하며, 별도 B 브랜치 생성/병합 없이 연결되어 있다. 아래 역할 분담은 파일 책임과 추후 협업 기준으로 유지한다.
 
@@ -689,6 +689,12 @@ CLEAN_ITEMS {batchIds} → POST /api/games/{id}/items/clean, DISCARD_ITEMS {batc
 LocationCard.cleanerRewards는 [{quantity:1,probabilityPercent:70},{quantity:2,probabilityPercent:30}]이며 UI는 서버 분포를 표시한다. cap10, 초기1. /screen의 단일 clean 미리보기와 다중 선택은 재료 총수량만큼 액이 필요하다. 부족 시 버튼 비활성/서버409 전체취소. 세척 시간은 묶음당1h 유지.
 
 탐색/방 보상 확인과 방 지나치기·닫기 후 exploration으로 돌아간다. 끝난 게임은 result 우선. 정비는 도면 크기를 유지하며 도면+선택 패널 전체를 가로/세로 가운데 배치한다. actionSummary는 시간0·체력소모0·변화량0을 생략하고 실제 비용·회복·기한 경고를 유지한다. 휴식은 시간당 오염5 감소, 4h 이상 연속횟수 초기화. 7종 수리 총량은 각각7.
+
+
+
+### 보관함 행동 완료 후 선택 해제
+
+Context.getSelectionVersion()은 현재 보관함에서 이동·세척·폐기의 변경 응답과 최신 screen이 모두 확정된 뒤 증가한다. 단일·일괄 및 RETRY 성공에 동일하게 적용한다. safe-zone View는 render 시 버전 변경을 감지해 선택 Set과 폐기 확인을 초기화한다. 오류·미확정·단순 조회에는 증가하지 않으며, 보관함 창과 현재 스크롤은 유지한다. 다른 화면으로 이미 이동했다면 늦은 성공은 영향을 주지 않는다.
 
 <!-- COMMON-END -->
 

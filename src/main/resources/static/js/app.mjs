@@ -3,7 +3,7 @@ import { createMainView } from './main.mjs';
 
 // The host owns server state and requests. Views only read this Context.
 export function createAppController({ clientOptions = {}, onRender = () => {}, onPanelChange = () => {}, onMessage = () => {} } = {}) {
-  let screen = null, flags = { busy: false, hasPending: false }, panel = null, navigation = 0, pendingAction = null;
+  let screen = null, flags = { busy: false, hasPending: false }, panel = null, navigation = 0, pendingAction = null, selectionVersion = 0;
   const terminalShown = new Set(), reported = new WeakSet();
   const render = () => onRender(screen, { ...flags });
   function changePanel(next) { panel = next; onPanelChange(next); render(); }
@@ -19,6 +19,9 @@ export function createAppController({ clientOptions = {}, onRender = () => {}, o
   }
   function showActionResult(action, receipt) {
     if (!action || action.navigation !== navigation || action.gameId !== screen?.state.gameId) return;
+    if (['MOVE_ITEM','MOVE_ITEMS','CLEAN_ITEM','CLEAN_ITEMS','DISCARD_ITEM','DISCARD_ITEMS'].includes(action.type) && panel?.name==='camp-action' && panel.area==='storage') {
+      selectionVersion++; render();
+    }
     if (isExpedition(action)) {
       navigation++;
       changePanel({ name: 'exploration-result', locationId: action.locationId, activity: action.type, receipt });
@@ -42,6 +45,7 @@ export function createAppController({ clientOptions = {}, onRender = () => {}, o
   });
   const context = {
     getScreen: () => screen,
+    getSelectionVersion: () => selectionVersion,
     getFlags: () => ({ ...flags }),
     getPanel: () => panel,
     announce: onMessage,
