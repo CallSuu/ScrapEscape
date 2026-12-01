@@ -1,0 +1,4 @@
+SELECT *
+FROM game
+WHERE game_id=?
+FOR UPDATE

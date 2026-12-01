@@ -17,6 +17,10 @@ import java.util.function.Supplier;
 
 @Service
 public class IdempotencyService {
+    private static final String REGISTER_REQUEST = SqlResource.load("request/register-request.sql");
+    private static final String LOCK_REQUEST = SqlResource.load("request/lock-request.sql");
+    private static final String SAVE_RESPONSE = SqlResource.load("request/save-response.sql");
+
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
     public IdempotencyService(JdbcTemplate jdbc,ObjectMapper json){this.jdbc=jdbc;this.json=json;}
@@ -32,8 +36,8 @@ public class IdempotencyService {
             String fingerprint=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(
                 (operation+"\n"+json.writeValueAsString(payload)).getBytes(StandardCharsets.UTF_8)));
             // The unique row lock waits for another request with this key to commit or roll back.
-            jdbc.update("INSERT INTO api_request(request_key,fingerprint) VALUES (?,?) ON DUPLICATE KEY UPDATE request_key=request_key",key,fingerprint);
-            var record=jdbc.queryForObject("SELECT fingerprint,response_json FROM api_request WHERE request_key=? FOR UPDATE",
+            jdbc.update(REGISTER_REQUEST,key,fingerprint);
+            var record=jdbc.queryForObject(LOCK_REQUEST,
                 (r,n)->new Stored(r.getString(1),r.getString(2)),key);
             if(!fingerprint.equals(record.fingerprint()))
                 throw GameException.conflict("IDEMPOTENCY_KEY_REUSED","같은 요청 번호를 다른 행동이나 입력에 사용할 수 없습니다.");
@@ -41,7 +45,7 @@ public class IdempotencyService {
             JsonNode response=json.valueToTree(action.get());
             String gameId=response.hasNonNull("gameId")?response.get("gameId").asText():response.path("state").path("gameId").asText();
             UUID.fromString(gameId);
-            jdbc.update("UPDATE api_request SET game_id=?,response_json=? WHERE request_key=?",gameId,json.writeValueAsString(response),key);
+            jdbc.update(SAVE_RESPONSE,gameId,json.writeValueAsString(response),key);
             return new Result(response,false);
         } catch(JsonProcessingException|NoSuchAlgorithmException e){throw new IllegalStateException("요청 결과 저장·복원 중 오류",e);}
     }
