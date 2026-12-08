@@ -16,10 +16,8 @@ final class GameRules {
         if(roll<0||roll>=100)throw new IllegalArgumentException("roll must be 0..99");
         return roll<70?1:2;
     }
-    static int restDecontamination(int hours) { return hours*5; }
     static int restRecovery(int hours) { return hours+(hours>=6?2:0); }
     static int capacity(Storage storage) { return storage==Storage.INVENTORY?INVENTORY_CAPACITY:CHEST_CAPACITY; }
-    static int diseaseProbability(int contamination) { return contamination<60?0:contamination<80?30:contamination<90?40:60; }
-    static int duration(Game g) { return (isNight(g.elapsed())?7:6)+(g.diseased()?2:0); }
-    static int staminaCost(Game g) { return (isNight(g.elapsed())?3:2)+(g.diseased()?2:0); }
+    static int duration(Game g) { return (isNight(g.elapsed())?7:6); }
+    static int staminaCost(Game g) { return (isNight(g.elapsed())?3:2); }
 }

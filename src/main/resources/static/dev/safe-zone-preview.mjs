@@ -12,7 +12,7 @@ const context = createAppController({
     find('explore').disabled = !s || blocked || !screen.locations.find(l => l.locationId === 6)?.canExplore;
     find('rest').disabled = !s || blocked || !screen.actions.rests.find(r => r.hours === 6)?.preview.allowed;
     find('retry').hidden = !flags.hasPending; find('retry').disabled = flags.busy;
-    find('status').textContent = s ? s.day + '일 ' + s.hour + ':00 · 체력 ' + s.stamina + '/' + s.maxStamina + ' · 오염 ' + s.contamination + ' · ' + s.status : '시작 전입니다.';
+    find('status').textContent = s ? s.day + '일 ' + s.hour + ':00 · 체력 ' + s.stamina + '/' + s.maxStamina + ' · ' + s.status : '시작 전입니다.';
   },
   onPanelChange(panel) {
     view?.destroy(); view = null; find('content').replaceChildren();

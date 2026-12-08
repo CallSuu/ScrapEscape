@@ -1,6 +1,6 @@
 const materials = ['metal','gear','wire','circuit','plastic','rubber','battery','filter','alloy','signal'];
 export function itemIconPath(id) {
-  const name = typeof id === 'number' ? materials[id-1] : ['cleaner','medical','key'].includes(id) ? id : null;
+  const name = typeof id === 'number' ? materials[id-1] : id === 'cleaner' ? id : null;
   return name ? '/assets/items/' + name + '.svg?v=20261109' : null;
 }
 export function itemIcon(id) {

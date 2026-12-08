@@ -233,16 +233,6 @@ class GameServiceIntegrationTest {
         assertTrue(split);var state=service.craft(s.gameId(),repair.partId()).state();
         assertEquals(0,count(s.gameId()));assertEquals(1,state.statistics().repairedParts());
     }
-    @Test void concurrentTreatmentsConsumeSingleKitOnlyOnce() throws Exception {
-        var s=fresh();jdbc.update("UPDATE game SET medical_kit_amount=1,contamination=100,diseased=TRUE,disease_started_hour=0 WHERE game_id=?",s.gameId().toString());
-        ExecutorService executor=Executors.newFixedThreadPool(2);
-        try {
-            var call=(Callable<Boolean>)()->{try {service.treat(s.gameId());return true;}catch(GameException e){return false;}};
-            var results=executor.invokeAll(List.of(call,call));int success=0;for(var r:results)if(r.get())success++;
-            var state=service.state(s.gameId());assertEquals(1,success);assertEquals(0,state.medicalKitAmount());
-            assertEquals(40,state.contamination());assertEquals(1,state.elapsedHours());assertEquals(1,state.statistics().medicalKitsUsed());
-        } finally {executor.shutdownNow();}
-    }
 
     @Test void cleanerRewardsUseSeventyThirtyAtExactBoundary() {
         for(int roll:new int[]{0,69,70,99}) {

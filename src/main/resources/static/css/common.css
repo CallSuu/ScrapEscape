@@ -35,12 +35,12 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--se-col
 #se-exploration-content { position: absolute; inset: 88px 24px 148px; pointer-events: none; }
 #se-app[data-pending='true'] > #se-messages { bottom: 70px; max-height: 38px; }
 
-#se-app:is([data-page='exploration-result'],[data-page='secret-room']) #se-exploration-content { top: 132px; }
+#se-app[data-page='exploration-result'] #se-exploration-content { top: 132px; }
 
 #se-app:is([data-page='safe-zone'],[data-page='camp-action']) #se-exploration-content { inset: 0; }
 #se-app[data-page='aircraft-repair'] #se-exploration-content { top: 132px; }
 #se-app[data-modal-area='storage'] .se-dialog { width: min(1760px,100%); }
-#se-app:is([data-modal-area='rest'],[data-modal-area='treatment']) .se-dialog { width: min(1000px,100%); }
+#se-app[data-modal-area='rest'] .se-dialog { width: min(1000px,100%); }
 
 .se-dialog__footer { flex: 0 0 auto; display: flex; align-items: center; gap: 16px; padding: 10px 24px; border-top: 1px solid #40533f; background: #102018; border-radius: 0 0 16px 16px; }
 #se-app .se-dialog__footer #se-messages { position: static; flex: 1; min-width: 0; max-height: 64px; margin: 0; padding: 0 0 0 10px; font-size: 12px; line-height: 1.5; background: transparent; }

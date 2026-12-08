@@ -8,7 +8,6 @@
 .se-camp__spot small { font-size: 10px; color: #c5d3bb; }
 .se-camp__spot--storage { left: 19%; top: 61%; }
 .se-camp__spot--rest { left: 66%; top: 68%; }
-.se-camp__spot--treatment { left: 87%; top: 53%; }
 .se-camp__spot--repair { left: 47%; top: 37%; }
 .se-camp__hint { position: absolute; bottom: 154px; left: 50%; transform: translateX(-50%); font-size: 11px; padding: 6px 12px; background: #13221ade; border-radius: 6px; color: #ccd9c4; text-align: center; }
 @media (max-height: 760px) { .se-camp__intro { top: 130px; padding: 6px 14px; font-size: 13px; } .se-camp__intro span { font-size: 11px; } .se-camp__spot { gap: 3px; padding: 7px 10px; min-width: 145px; } .se-camp__spot--rest { top: 65%; } .se-camp__hint { bottom: 140px; } }

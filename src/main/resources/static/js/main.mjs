@@ -19,26 +19,24 @@ export function createMainView(root, context) {
       <section class="se-main__clock se-main__hud" aria-label="시간과 생존 기한">
         <p class="se-main__eyebrow">현재 위치 · 숲의 불시착 지점</p>
         <div class="se-main__clock-line"><strong data-value="clock"></strong><span data-value="period"></span></div>
-        <p data-value="deadline"></p><p class="se-main__storm" data-value="storm"></p>
+        <p data-value="deadline"></p>
       </section>
       <aside class="se-main__exploration-note" aria-label="탐색 안내" role="note" hidden><strong>탐색 안내</strong><p data-value="exploration-cost"></p><p data-value="exploration-rewards"></p><p class="se-main__exploration-risk" data-value="exploration-risk"></p></aside>
       </div>
       <nav class="se-main__places" aria-label="행동할 장소">
         <button class="se-main__place se-main__place--safe" type="button" data-panel="safe-zone"><span class="se-main__place-icon" aria-hidden="true">✈</span><span><small>FOREST CAMP</small><strong>안전지대</strong><em>비행기 · 보관 · 정비</em></span></button>
-        <button class="se-main__place se-main__place--city" type="button" data-panel="exploration"><span class="se-main__place-icon" aria-hidden="true">⌖</span><span><small>ABANDONED CITY</small><strong>탐색 지역</strong><em>재료 · 보급품 · 숨겨진 방</em></span></button>
+        <button class="se-main__place se-main__place--city" type="button" data-panel="exploration"><span class="se-main__place-icon" aria-hidden="true">⌖</span><span><small>ABANDONED CITY</small><strong>탐색 지역</strong><em>재료 · 세척액</em></span></button>
       </nav>
       <section class="se-main__status se-main__hud" aria-label="플레이어 상태">
         <h2>생존 상태 <span data-value="condition"></span></h2>
         <label>체력 <strong data-value="stamina"></strong><progress data-gauge="stamina" max="15"></progress></label>
-        <label>오염도 <strong data-value="contamination"></strong><progress data-gauge="contamination" max="100"></progress></label>
-        <p data-value="disease"></p><p class="se-main__muted" data-value="consecutive"></p>
       </section>
       <div class="se-main__inventory-stack">
 
       <section class="se-main__inventory se-main__hud" aria-label="휴대품">
         <h2>휴대 인벤토리 <span data-value="slots"></span></h2>
         <div class="se-main__slots"></div>
-        <div class="se-main__supplies"><span data-value="cleaner"></span><span data-value="medical"></span><span data-value="keys"></span></div>
+        <div class="se-main__supplies"><span data-value="cleaner"></span></div>
       </section>
       </div>
       <nav class="se-main__menu" aria-label="게임 메뉴"><button type="button" data-action="results" hidden>결과 보기</button><button type="button" data-action="restart">새 게임</button></nav>
@@ -57,7 +55,7 @@ export function createMainView(root, context) {
   }, { signal: abort.signal });
   return {
     render(screen, flags) {
-      const panel = context.getPanel(), atLocation = ['exploration-result', 'secret-room'].includes(panel?.name);
+      const panel = context.getPanel(), atLocation = panel?.name === 'exploration-result';
       const location = screen?.locations.find(l => l.locationId === panel?.locationId);
       root.dataset.scene = ['safe-zone','camp-action','aircraft-repair'].includes(panel?.name) ? 'forest-camp' : atLocation ? 'location' : ['exploration','exploration-choice','exploration-guide'].includes(panel?.name) ? 'city' : 'camp';
       const imageId = [1, 2, 3, 4, 5, 6].includes(location?.locationId) ? location.locationId : 1;
@@ -83,16 +81,10 @@ export function createMainView(root, context) {
       get('clock').textContent = s.day + '일 · ' + String(s.hour).padStart(2, '0') + ':00';
       get('period').textContent = s.night ? '밤' : '낮';
       get('deadline').textContent = '생존 제한까지 ' + s.remainingHours + '시간';
-      get('storm').textContent = s.currentStorm ? '방사능 폭풍 진행 중' : s.nextStorm ? '다음 폭풍까지 ' + (s.nextStorm.startHour - s.elapsedHours) + '시간' : '예정된 폭풍 없음';
       get('condition').textContent = s.status === 'RUNNING' ? '진행 중' : s.status === 'SUCCESS' ? '탈출 성공' : '생존 실패';
       get('stamina').textContent = s.stamina + ' / ' + s.maxStamina;
-      get('contamination').textContent = s.contamination + ' / 100';
       root.querySelector('[data-gauge="stamina"]').value = s.stamina;
       root.querySelector('[data-gauge="stamina"]').max = s.maxStamina;
-      root.querySelector('[data-gauge="contamination"]').value = s.contamination;
-      get('disease').textContent = s.diseased ? '질병 · 치료까지 ' + s.treatmentRemainingHours + '시간' : '질병 없음';
-      get('disease').classList.toggle('se-main__danger', s.diseased);
-      get('consecutive').textContent = '연속 탐색 ' + s.consecutiveExplorations + '회';
       get('slots').textContent = s.inventory.length + ' / ' + s.inventoryCapacity;
       const slots = root.querySelector('.se-main__slots'); slots.replaceChildren();
       for (let i = 0; i < s.inventoryCapacity; i++) {
@@ -109,9 +101,7 @@ export function createMainView(root, context) {
         slots.append(tile);
       }
       get('cleaner').textContent = '세척액 ' + s.cleanerAmount + '/' + s.cleanerCapacity;
-      get('medical').textContent = '키트 ' + s.medicalKitAmount + '/' + s.medicalKitCapacity;
-      get('keys').textContent = '열쇠 ' + s.secrets.keyAmount + '/' + s.secrets.keyCapacity;
-      for (const [field,icon] of [['cleaner','cleaner'],['medical','medical'],['keys','key']]) get(field).prepend(itemIcon(icon));
+      get('cleaner').prepend(itemIcon('cleaner'));
       root.querySelector('[data-action="results"]').hidden = s.status === 'RUNNING';
     },
     destroy() { abort.abort(); root.replaceChildren(); }

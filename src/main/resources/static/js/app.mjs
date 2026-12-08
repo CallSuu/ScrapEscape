@@ -10,7 +10,7 @@ export function createAppController({ clientOptions = {}, onRender = () => {}, o
   function report(error) {
     if (!reported.has(error)) { reported.add(error); onMessage(error.message || '요청을 처리하지 못했습니다.'); }
   }
-  const isExpedition = action => ['EXPLORE', 'OPEN_ROOM'].includes(action?.type);
+  const isExpedition = action => action?.type === 'EXPLORE';
   function showEnding() {
     if (!screen || screen.state.status === 'RUNNING' || terminalShown.has(screen.state.gameId)) return;
     const waitingForLoot = isExpedition(pendingAction) && pendingAction.navigation === navigation && pendingAction.gameId === screen.state.gameId;
@@ -24,11 +24,8 @@ export function createAppController({ clientOptions = {}, onRender = () => {}, o
     }
     if (isExpedition(action)) {
       navigation++;
-      changePanel({ name: 'exploration-result', locationId: action.locationId, activity: action.type, receipt });
-    } else if (action.type === 'DEFER_ROOM' && panel?.name === 'secret-room' && panel.locationId === action.locationId) {
-      navigation++; changePanel({name:'exploration'});
-    } else if (['REST','TREAT'].includes(action.type) &&
-      panel?.name === 'camp-action' && screen.state.status === 'RUNNING') {
+      changePanel({ name: 'exploration-result', locationId: action.locationId, receipt });
+    } else if (action.type === 'REST' && panel?.name === 'camp-action' && screen.state.status === 'RUNNING') {
       navigation++; changePanel({ name:'safe-zone' });
     }
   }
@@ -54,17 +51,10 @@ export function createAppController({ clientOptions = {}, onRender = () => {}, o
         if (command.type === 'ACK_EXPLORATION_RESULT') {
           if (client.busy || client.hasPending) throw new GameApiError('REQUEST_BUSY', '먼저 진행 중인 요청을 확인하세요.');
           if (!screen || panel?.name !== 'exploration-result') throw new GameApiError('NO_EXPLORATION_RESULT', '확인할 탐색 결과가 없습니다.');
-          const completed = panel;
           navigation++;
           if (screen.state.status !== 'RUNNING') {
             terminalShown.add(screen.state.gameId); changePanel({ name: 'result' });
-          } else {
-            const found = completed.receipt.secretFindings;
-            const room = screen.state.secrets.rooms.find(r => r.locationId === found?.roomLocationId);
-            if (completed.activity === 'EXPLORE' && found?.roomDiscovered && room && !room.opened)
-              changePanel({ name: 'secret-room', locationId: room.locationId, fromDiscovery: true });
-            else changePanel({name:'exploration'});
-          }
+          } else changePanel({ name: 'exploration' });
           return { ok: true, screen, result: null };
         }
         if (command.type === 'START_GAME' && screen) {
@@ -94,10 +84,7 @@ export function createAppController({ clientOptions = {}, onRender = () => {}, o
             DISCARD_ITEM: ['DELETE', base + '/items/' + command.batchId],
             REPAIR_PART: ['POST', base + '/repairs/' + command.partId],
             REST: ['POST', base + '/rests', { hours: command.hours }],
-            TREAT: ['POST', base + '/treatments'],
             ESCAPE: ['POST', base + '/escape'],
-            DEFER_ROOM: ['POST', base + '/secret-rooms/' + command.locationId + '/defer'],
-            OPEN_ROOM: ['POST', base + '/secret-rooms/' + command.locationId + '/open', { mode: command.mode }]
           };
           if (!requests[command.type]) throw new GameApiError('INVALID_ACTION', '알 수 없는 행동입니다.');
           if (client.busy) throw new GameApiError('REQUEST_BUSY', '처리 중입니다.');
@@ -128,16 +115,11 @@ export function createAppController({ clientOptions = {}, onRender = () => {}, o
       }
       const revision = ++navigation;
       if (target === null) {
-        const previous = panel;
-        const room = screen?.state.secrets.rooms.find(r => r.locationId === previous?.locationId);
-        const defer = previous?.name === 'secret-room' && room?.immediateAvailable && !room.opened &&
-          screen.state.status === 'RUNNING' && !flags.busy && !flags.hasPending;
-        changePanel(previous?.name==='secret-room'?{name:'exploration'}:null);
-        if (defer) await context.dispatch({ type: 'DEFER_ROOM', locationId: previous.locationId });
+        changePanel(null);
         return;
       }
       if (!screen) { onMessage('게임을 먼저 시작하세요.'); return; }
-      if (!['safe-zone', 'camp-action', 'aircraft-repair', 'exploration', 'exploration-choice', 'exploration-guide', 'secret-room', 'result'].includes(target.name) || target.name === 'camp-action' && !['storage','rest','treatment'].includes(target.area)) { onMessage('알 수 없는 화면입니다.'); return; }
+      if (!['safe-zone', 'camp-action', 'aircraft-repair', 'exploration', 'exploration-choice', 'exploration-guide', 'result'].includes(target.name) || target.name === 'camp-action' && !['storage','rest'].includes(target.area)) { onMessage('알 수 없는 화면입니다.'); return; }
       if (!flags.busy && !flags.hasPending) {
         const response = await context.dispatch({ type: 'REFRESH' });
         if (!response.ok || revision !== navigation) return;
@@ -164,10 +146,9 @@ function mountApp() {
     'exploration-choice': ['exploration', 'createExplorationChoiceView'],
     'exploration-guide': ['exploration', 'createExplorationGuideView'],
     'exploration-result': ['exploration-result', 'createExplorationResultView'],
-    'secret-room': ['secret-room', 'createSecretRoomView'],
     result: ['result', 'createResultView']
   };
-  const areaNames = { storage:'비행기 보관함', rest:'휴식 공간', treatment:'치료 공간' };
+  const areaNames = { storage:'비행기 보관함', rest:'휴식 공간' };
   function updateFooter() {
     footer.hidden = retry.hidden && (app.dataset.page === 'result' || !message.classList.contains('se-message--visible'));
   }
@@ -186,11 +167,11 @@ function mountApp() {
       modalContent.replaceChildren(); pageContent.replaceChildren();
       const hadSurface = !overlay.hidden || !page.hidden;
       const campDialog = panel?.name === 'camp-action', cityDialog = ['exploration-choice','exploration-guide'].includes(panel?.name);
-      const isScene = ['safe-zone', 'aircraft-repair', 'exploration', 'exploration-result', 'secret-room'].includes(panel?.name);
+      const isScene = ['safe-zone', 'aircraft-repair', 'exploration', 'exploration-result'].includes(panel?.name);
       const camp = ['safe-zone', 'camp-action', 'aircraft-repair'].includes(panel?.name);
       app.dataset.page = panel?.name || 'camp';
       app.dataset.modalArea = campDialog ? panel.area : '';
-      const heading = panel?.name === 'safe-zone' || campDialog ? '숲속 야영지' : panel?.name === 'aircraft-repair' ? '비행기 정비' : ['exploration','exploration-choice','exploration-guide'].includes(panel?.name) ? '오염 도시 탐색' : panel?.name === 'secret-room' ? (panel.fromDiscovery ? '비밀의 방을 발견했다' : '기억한 비밀의 방') : panel?.activity === 'OPEN_ROOM' ? '비밀의 방 결과' : '탐색 결과';
+      const heading = panel?.name === 'safe-zone' || campDialog ? '숲속 야영지' : panel?.name === 'aircraft-repair' ? '비행기 정비' : ['exploration','exploration-choice','exploration-guide'].includes(panel?.name) ? '오염 도시 탐색' : '탐색 결과';
       document.title = panel ? 'Scrap Escape · ' + (panel.name === 'result' ? '게임 결과' : heading) : 'Scrap Escape';
       if (!panel) {
         overlay.hidden = true; page.hidden = true; page.inert = false; mainRoot.inert = false;
@@ -202,7 +183,7 @@ function mountApp() {
       overlay.hidden = isScene; page.hidden = !isScene && !campDialog && !cityDialog; page.inert = !overlay.hidden; mainRoot.inert = !overlay.hidden;
       (overlay.hidden ? app : footer).append(message, retry);
       back.hidden = panel.name === 'exploration-result';
-      back.textContent = panel.name === 'aircraft-repair' ? '← 야영지로 돌아가기' : ['safe-zone','camp-action','secret-room'].includes(panel.name) ? '← 메인으로 돌아가기' : '← 돌아가기';
+      back.textContent = panel.name === 'aircraft-repair' ? '← 야영지로 돌아가기' : ['safe-zone','camp-action'].includes(panel.name) ? '← 메인으로 돌아가기' : '← 돌아가기';
       if (!page.hidden) {
         const location = context.getScreen()?.locations.find(l => l.locationId === panel.locationId);
         document.querySelector('#se-page-location').textContent = camp ? '숲의 불시착 지점 · 안전지대' : location?.name || '오염 도시 입구';

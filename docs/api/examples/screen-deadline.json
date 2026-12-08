@@ -1,15 +1,15 @@
 {
-  "note": "[체력15 변경 전의 검증 기록. 현재 최대 체력15; 최신 정상 예시는 SE-01~17.] 미리보기 경계 검증용 준비 상태: 경과71h·발병0h·오염100·키트1·미세척 재료 만료까지1h. 실제 HTTP 응답.",
+  "note": "발표용 브랜치 실제 응답. 묶음 만료 직전 미리보기를 확인하려고 격리 DB에 검증용 재료와 시간을 설정했다.",
   "request": {
     "method": "GET",
-    "path": "/api/games/c0cece33-5d46-4f78-b8c5-0cfb2406eb8e/screen",
+    "path": "/api/games/2c39b14f-53d8-45fc-96c1-58363656f920/screen",
     "body": null
   },
   "response": {
     "status": 200,
     "body": {
       "state": {
-        "gameId": "c0cece33-5d46-4f78-b8c5-0cfb2406eb8e",
+        "gameId": "2c39b14f-53d8-45fc-96c1-58363656f920",
         "status": "RUNNING",
         "elapsedHours": 71,
         "day": 4,
@@ -17,14 +17,14 @@
         "remainingHours": 169,
         "night": false,
         "stamina": 2,
-        "maxStamina": 10,
+        "maxStamina": 15,
         "cleanerAmount": 1,
-        "cleanerCapacity": 5,
+        "cleanerCapacity": 10,
         "inventoryCapacity": 4,
         "chestCapacity": 16,
         "inventory": [
           {
-            "batchId": 1656,
+            "batchId": 82,
             "materialId": 1,
             "name": "철 조각",
             "quantity": 2,
@@ -36,7 +36,7 @@
         ],
         "chest": [
           {
-            "batchId": 1657,
+            "batchId": 83,
             "materialId": 2,
             "name": "기어",
             "quantity": 1,
@@ -56,7 +56,7 @@
               {
                 "materialId": 1,
                 "name": "철 조각",
-                "requiredQuantity": 3,
+                "requiredQuantity": 2,
                 "availableQuantity": 0
               },
               {
@@ -80,15 +80,15 @@
             ]
           },
           {
-            "partId": 3,
-            "name": "연료 공급 장치",
+            "partId": 4,
+            "name": "냉각 장치",
             "repaired": false,
             "canCraft": false,
             "ingredients": [
               {
-                "materialId": 1,
-                "name": "철 조각",
-                "requiredQuantity": 2,
+                "materialId": 3,
+                "name": "구리 전선",
+                "requiredQuantity": 1,
                 "availableQuantity": 0
               },
               {
@@ -100,27 +100,27 @@
               {
                 "materialId": 6,
                 "name": "고무 부품",
-                "requiredQuantity": 3,
+                "requiredQuantity": 2,
                 "availableQuantity": 0
               },
               {
-                "materialId": 8,
-                "name": "필터",
-                "requiredQuantity": 1,
+                "materialId": 9,
+                "name": "내열 합금",
+                "requiredQuantity": 2,
                 "availableQuantity": 0
               }
             ]
           },
           {
-            "partId": 6,
-            "name": "통신·항법 장치",
+            "partId": 5,
+            "name": "비행 제어 장치",
             "repaired": false,
             "canCraft": false,
             "ingredients": [
               {
                 "materialId": 3,
                 "name": "구리 전선",
-                "requiredQuantity": 3,
+                "requiredQuantity": 2,
                 "availableQuantity": 0
               },
               {
@@ -130,8 +130,8 @@
                 "availableQuantity": 0
               },
               {
-                "materialId": 7,
-                "name": "배터리 셀",
+                "materialId": 5,
+                "name": "플라스틱 부품",
                 "requiredQuantity": 2,
                 "availableQuantity": 0
               },
@@ -152,7 +152,7 @@
               {
                 "materialId": 1,
                 "name": "철 조각",
-                "requiredQuantity": 4,
+                "requiredQuantity": 2,
                 "availableQuantity": 0
               },
               {
@@ -178,31 +178,9 @@
           "collected": 0,
           "cleaned": 0,
           "discarded": 0,
-          "repairedParts": 0,
-          "diseaseCount": 0,
-          "treatmentCount": 0,
-          "medicalKitsUsed": 0,
-          "maxContamination": 0,
-          "stormExposureHours": 0
+          "repairedParts": 0
         },
         "stackLimit": 6,
-        "medicalKitAmount": 1,
-        "medicalKitCapacity": 2,
-        "contamination": 100,
-        "diseased": true,
-        "treatmentRemainingHours": 1,
-        "consecutiveExplorations": 0,
-        "currentStorm": null,
-        "nextStorm": {
-          "startHour": 81,
-          "endHour": 82
-        },
-        "treatment": {
-          "allowed": true,
-          "unavailableReason": null,
-          "durationHours": 1,
-          "staminaCost": 0
-        },
         "escape": {
           "allowed": false,
           "unavailableReason": "모든 부품을 먼저 수리하세요.",
@@ -210,25 +188,7 @@
           "staminaCost": 0
         },
         "failureReason": null,
-        "rulesVersion": 2,
-        "secrets": {
-          "keyAmount": 0,
-          "keyCapacity": 2,
-          "keyProbabilityPercent": 10,
-          "discoveryProbabilityPercent": 15,
-          "rooms": [],
-          "statistics": {
-            "discoveredRooms": 0,
-            "openedRooms": 0,
-            "unopenedRooms": 0,
-            "keysAcquired": 0,
-            "keysUsed": 0,
-            "goodOutcomes": 0,
-            "badOutcomes": 0,
-            "materialsCollected": 0,
-            "materialsLost": 0
-          }
-        }
+        "rulesVersion": 2
       },
       "locations": [
         {
@@ -252,8 +212,8 @@
               "weight": 1
             }
           ],
-          "durationHours": 8,
-          "staminaCost": 4,
+          "durationHours": 6,
+          "staminaCost": 2,
           "rewards": [
             {
               "quantity": 0,
@@ -272,17 +232,19 @@
               "probabilityPercent": 45
             }
           ],
-          "cleanerProbabilityPercent": 50,
-          "canExplore": false,
-          "unavailableReason": "탐색할 체력이 부족합니다.",
-          "medicalKitReward": 0,
-          "baseContamination": 10,
-          "consecutiveContamination": 0,
-          "stormExposureHours": 0,
-          "stormContamination": 0,
-          "expectedContaminationIncrease": 10,
-          "diseaseProbabilityAfterExploration": 0,
-          "secretRoom": null
+          "cleanerProbabilityPercent": 100,
+          "cleanerRewards": [
+            {
+              "quantity": 1,
+              "probabilityPercent": 70
+            },
+            {
+              "quantity": 2,
+              "probabilityPercent": 30
+            }
+          ],
+          "canExplore": true,
+          "unavailableReason": null
         },
         {
           "locationId": 2,
@@ -305,8 +267,8 @@
               "weight": 1
             }
           ],
-          "durationHours": 8,
-          "staminaCost": 4,
+          "durationHours": 6,
+          "staminaCost": 2,
           "rewards": [
             {
               "quantity": 0,
@@ -325,17 +287,19 @@
               "probabilityPercent": 45
             }
           ],
-          "cleanerProbabilityPercent": 50,
-          "canExplore": false,
-          "unavailableReason": "탐색할 체력이 부족합니다.",
-          "medicalKitReward": 0,
-          "baseContamination": 10,
-          "consecutiveContamination": 0,
-          "stormExposureHours": 0,
-          "stormContamination": 0,
-          "expectedContaminationIncrease": 10,
-          "diseaseProbabilityAfterExploration": 0,
-          "secretRoom": null
+          "cleanerProbabilityPercent": 100,
+          "cleanerRewards": [
+            {
+              "quantity": 1,
+              "probabilityPercent": 70
+            },
+            {
+              "quantity": 2,
+              "probabilityPercent": 30
+            }
+          ],
+          "canExplore": true,
+          "unavailableReason": null
         },
         {
           "locationId": 3,
@@ -358,8 +322,8 @@
               "weight": 1
             }
           ],
-          "durationHours": 8,
-          "staminaCost": 4,
+          "durationHours": 6,
+          "staminaCost": 2,
           "rewards": [
             {
               "quantity": 0,
@@ -378,17 +342,19 @@
               "probabilityPercent": 45
             }
           ],
-          "cleanerProbabilityPercent": 50,
-          "canExplore": false,
-          "unavailableReason": "탐색할 체력이 부족합니다.",
-          "medicalKitReward": 0,
-          "baseContamination": 10,
-          "consecutiveContamination": 0,
-          "stormExposureHours": 0,
-          "stormContamination": 0,
-          "expectedContaminationIncrease": 10,
-          "diseaseProbabilityAfterExploration": 0,
-          "secretRoom": null
+          "cleanerProbabilityPercent": 100,
+          "cleanerRewards": [
+            {
+              "quantity": 1,
+              "probabilityPercent": 70
+            },
+            {
+              "quantity": 2,
+              "probabilityPercent": 30
+            }
+          ],
+          "canExplore": true,
+          "unavailableReason": null
         },
         {
           "locationId": 4,
@@ -411,8 +377,8 @@
               "weight": 1
             }
           ],
-          "durationHours": 8,
-          "staminaCost": 4,
+          "durationHours": 6,
+          "staminaCost": 2,
           "rewards": [
             {
               "quantity": 0,
@@ -431,17 +397,19 @@
               "probabilityPercent": 45
             }
           ],
-          "cleanerProbabilityPercent": 50,
-          "canExplore": false,
-          "unavailableReason": "탐색할 체력이 부족합니다.",
-          "medicalKitReward": 0,
-          "baseContamination": 10,
-          "consecutiveContamination": 0,
-          "stormExposureHours": 0,
-          "stormContamination": 0,
-          "expectedContaminationIncrease": 10,
-          "diseaseProbabilityAfterExploration": 0,
-          "secretRoom": null
+          "cleanerProbabilityPercent": 100,
+          "cleanerRewards": [
+            {
+              "quantity": 1,
+              "probabilityPercent": 70
+            },
+            {
+              "quantity": 2,
+              "probabilityPercent": 30
+            }
+          ],
+          "canExplore": true,
+          "unavailableReason": null
         },
         {
           "locationId": 5,
@@ -464,8 +432,8 @@
               "weight": 1
             }
           ],
-          "durationHours": 8,
-          "staminaCost": 4,
+          "durationHours": 6,
+          "staminaCost": 2,
           "rewards": [
             {
               "quantity": 0,
@@ -484,22 +452,24 @@
               "probabilityPercent": 45
             }
           ],
-          "cleanerProbabilityPercent": 50,
-          "canExplore": false,
-          "unavailableReason": "탐색할 체력이 부족합니다.",
-          "medicalKitReward": 0,
-          "baseContamination": 10,
-          "consecutiveContamination": 0,
-          "stormExposureHours": 0,
-          "stormContamination": 0,
-          "expectedContaminationIncrease": 10,
-          "diseaseProbabilityAfterExploration": 0,
-          "secretRoom": null
+          "cleanerProbabilityPercent": 100,
+          "cleanerRewards": [
+            {
+              "quantity": 1,
+              "probabilityPercent": 70
+            },
+            {
+              "quantity": 2,
+              "probabilityPercent": 30
+            }
+          ],
+          "canExplore": true,
+          "unavailableReason": null
         },
         {
           "locationId": 6,
           "name": "병원",
-          "description": "의료 키트 1개 확정 및 필터와 플라스틱 부품",
+          "description": "필터와 플라스틱 부품을 찾을 수 있는 장소",
           "materials": [
             {
               "materialId": 5,
@@ -512,8 +482,8 @@
               "weight": 1
             }
           ],
-          "durationHours": 8,
-          "staminaCost": 4,
+          "durationHours": 6,
+          "staminaCost": 2,
           "rewards": [
             {
               "quantity": 0,
@@ -532,17 +502,19 @@
               "probabilityPercent": 45
             }
           ],
-          "cleanerProbabilityPercent": 50,
-          "canExplore": false,
-          "unavailableReason": "탐색할 체력이 부족합니다.",
-          "medicalKitReward": 1,
-          "baseContamination": 10,
-          "consecutiveContamination": 0,
-          "stormExposureHours": 0,
-          "stormContamination": 0,
-          "expectedContaminationIncrease": 10,
-          "diseaseProbabilityAfterExploration": 0,
-          "secretRoom": null
+          "cleanerProbabilityPercent": 100,
+          "cleanerRewards": [
+            {
+              "quantity": 1,
+              "probabilityPercent": 70
+            },
+            {
+              "quantity": 2,
+              "probabilityPercent": 30
+            }
+          ],
+          "canExplore": true,
+          "unavailableReason": null
         }
       ],
       "actions": {
@@ -558,15 +530,12 @@
               "projected": {
                 "elapsedHours": 72,
                 "stamina": 3,
-                "contamination": 100,
                 "cleanerAmount": 1,
-                "medicalKitAmount": 1,
-                "diseased": true,
-                "status": "FAILED",
-                "failureReason": "UNTREATED_DISEASE",
+                "status": "RUNNING",
+                "failureReason": null,
                 "expiringBatchIds": [
-                  1656,
-                  1657
+                  82,
+                  83
                 ]
               }
             }
@@ -582,15 +551,12 @@
               "projected": {
                 "elapsedHours": 73,
                 "stamina": 4,
-                "contamination": 100,
                 "cleanerAmount": 1,
-                "medicalKitAmount": 1,
-                "diseased": true,
-                "status": "FAILED",
-                "failureReason": "UNTREATED_DISEASE",
+                "status": "RUNNING",
+                "failureReason": null,
                 "expiringBatchIds": [
-                  1656,
-                  1657
+                  82,
+                  83
                 ]
               }
             }
@@ -606,15 +572,12 @@
               "projected": {
                 "elapsedHours": 74,
                 "stamina": 5,
-                "contamination": 100,
                 "cleanerAmount": 1,
-                "medicalKitAmount": 1,
-                "diseased": true,
-                "status": "FAILED",
-                "failureReason": "UNTREATED_DISEASE",
+                "status": "RUNNING",
+                "failureReason": null,
                 "expiringBatchIds": [
-                  1656,
-                  1657
+                  82,
+                  83
                 ]
               }
             }
@@ -630,15 +593,12 @@
               "projected": {
                 "elapsedHours": 75,
                 "stamina": 6,
-                "contamination": 90,
                 "cleanerAmount": 1,
-                "medicalKitAmount": 1,
-                "diseased": true,
-                "status": "FAILED",
-                "failureReason": "UNTREATED_DISEASE",
+                "status": "RUNNING",
+                "failureReason": null,
                 "expiringBatchIds": [
-                  1656,
-                  1657
+                  82,
+                  83
                 ]
               }
             }
@@ -654,15 +614,12 @@
               "projected": {
                 "elapsedHours": 76,
                 "stamina": 7,
-                "contamination": 90,
                 "cleanerAmount": 1,
-                "medicalKitAmount": 1,
-                "diseased": true,
-                "status": "FAILED",
-                "failureReason": "UNTREATED_DISEASE",
+                "status": "RUNNING",
+                "failureReason": null,
                 "expiringBatchIds": [
-                  1656,
-                  1657
+                  82,
+                  83
                 ]
               }
             }
@@ -678,15 +635,12 @@
               "projected": {
                 "elapsedHours": 77,
                 "stamina": 10,
-                "contamination": 90,
                 "cleanerAmount": 1,
-                "medicalKitAmount": 1,
-                "diseased": true,
-                "status": "FAILED",
-                "failureReason": "UNTREATED_DISEASE",
+                "status": "RUNNING",
+                "failureReason": null,
                 "expiringBatchIds": [
-                  1656,
-                  1657
+                  82,
+                  83
                 ]
               }
             }
@@ -701,16 +655,13 @@
               "staminaCost": 0,
               "projected": {
                 "elapsedHours": 78,
-                "stamina": 10,
-                "contamination": 90,
+                "stamina": 11,
                 "cleanerAmount": 1,
-                "medicalKitAmount": 1,
-                "diseased": true,
-                "status": "FAILED",
-                "failureReason": "UNTREATED_DISEASE",
+                "status": "RUNNING",
+                "failureReason": null,
                 "expiringBatchIds": [
-                  1656,
-                  1657
+                  82,
+                  83
                 ]
               }
             }
@@ -725,16 +676,13 @@
               "staminaCost": 0,
               "projected": {
                 "elapsedHours": 79,
-                "stamina": 10,
-                "contamination": 90,
+                "stamina": 12,
                 "cleanerAmount": 1,
-                "medicalKitAmount": 1,
-                "diseased": true,
-                "status": "FAILED",
-                "failureReason": "UNTREATED_DISEASE",
+                "status": "RUNNING",
+                "failureReason": null,
                 "expiringBatchIds": [
-                  1656,
-                  1657
+                  82,
+                  83
                 ]
               }
             }
@@ -742,7 +690,7 @@
         ],
         "items": [
           {
-            "batchId": 1656,
+            "batchId": 82,
             "moveTo": "CHEST",
             "move": {
               "allowed": true,
@@ -753,34 +701,19 @@
               "projected": {
                 "elapsedHours": 71,
                 "stamina": 2,
-                "contamination": 100,
                 "cleanerAmount": 1,
-                "medicalKitAmount": 1,
-                "diseased": true,
                 "status": "RUNNING",
                 "failureReason": null,
                 "expiringBatchIds": []
               }
             },
             "clean": {
-              "allowed": true,
-              "unavailableCode": null,
-              "unavailableReason": null,
+              "allowed": false,
+              "unavailableCode": "INSUFFICIENT_CLEANER",
+              "unavailableReason": "세척액이 부족합니다.",
               "durationHours": 1,
-              "staminaCost": 1,
-              "projected": {
-                "elapsedHours": 72,
-                "stamina": 1,
-                "contamination": 100,
-                "cleanerAmount": 0,
-                "medicalKitAmount": 1,
-                "diseased": true,
-                "status": "FAILED",
-                "failureReason": "UNTREATED_DISEASE",
-                "expiringBatchIds": [
-                  1657
-                ]
-              }
+              "staminaCost": 0,
+              "projected": null
             },
             "discard": {
               "allowed": true,
@@ -791,10 +724,7 @@
               "projected": {
                 "elapsedHours": 71,
                 "stamina": 2,
-                "contamination": 100,
                 "cleanerAmount": 1,
-                "medicalKitAmount": 1,
-                "diseased": true,
                 "status": "RUNNING",
                 "failureReason": null,
                 "expiringBatchIds": []
@@ -802,7 +732,7 @@
             }
           },
           {
-            "batchId": 1657,
+            "batchId": 83,
             "moveTo": "INVENTORY",
             "move": {
               "allowed": true,
@@ -813,10 +743,7 @@
               "projected": {
                 "elapsedHours": 71,
                 "stamina": 2,
-                "contamination": 100,
                 "cleanerAmount": 1,
-                "medicalKitAmount": 1,
-                "diseased": true,
                 "status": "RUNNING",
                 "failureReason": null,
                 "expiringBatchIds": []
@@ -827,18 +754,15 @@
               "unavailableCode": null,
               "unavailableReason": null,
               "durationHours": 1,
-              "staminaCost": 1,
+              "staminaCost": 0,
               "projected": {
                 "elapsedHours": 72,
-                "stamina": 1,
-                "contamination": 100,
+                "stamina": 2,
                 "cleanerAmount": 0,
-                "medicalKitAmount": 1,
-                "diseased": true,
-                "status": "FAILED",
-                "failureReason": "UNTREATED_DISEASE",
+                "status": "RUNNING",
+                "failureReason": null,
                 "expiringBatchIds": [
-                  1656
+                  82
                 ]
               }
             },
@@ -851,10 +775,7 @@
               "projected": {
                 "elapsedHours": 71,
                 "stamina": 2,
-                "contamination": 100,
                 "cleanerAmount": 1,
-                "medicalKitAmount": 1,
-                "diseased": true,
                 "status": "RUNNING",
                 "failureReason": null,
                 "expiringBatchIds": []
@@ -875,7 +796,7 @@
             }
           },
           {
-            "partId": 3,
+            "partId": 4,
             "preview": {
               "allowed": false,
               "unavailableCode": "INSUFFICIENT_MATERIALS",
@@ -886,7 +807,7 @@
             }
           },
           {
-            "partId": 6,
+            "partId": 5,
             "preview": {
               "allowed": false,
               "unavailableCode": "INSUFFICIENT_MATERIALS",
@@ -908,27 +829,6 @@
             }
           }
         ],
-        "treatment": {
-          "allowed": true,
-          "unavailableCode": null,
-          "unavailableReason": null,
-          "durationHours": 1,
-          "staminaCost": 0,
-          "projected": {
-            "elapsedHours": 72,
-            "stamina": 2,
-            "contamination": 100,
-            "cleanerAmount": 1,
-            "medicalKitAmount": 1,
-            "diseased": true,
-            "status": "FAILED",
-            "failureReason": "UNTREATED_DISEASE",
-            "expiringBatchIds": [
-              1656,
-              1657
-            ]
-          }
-        },
         "escape": {
           "allowed": false,
           "unavailableCode": "REPAIRS_INCOMPLETE",

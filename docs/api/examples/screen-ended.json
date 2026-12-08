@@ -1,48 +1,48 @@
 {
-  "note": "[체력15 변경 전의 검증 기록. 현재 최대 체력15; 최신 정상 예시는 SE-01~17.] 같은 테스트 판에서 치료 기한 초과 후 실제 응답. 상태·카드 조회 가능, 모든 실행 미리보기 비활성.",
+  "note": "발표용 브랜치에서 격리 MySQL을 사용해 확인한 실제 HTTP 응답.",
   "request": {
     "method": "GET",
-    "path": "/api/games/c0cece33-5d46-4f78-b8c5-0cfb2406eb8e/screen",
+    "path": "/api/games/1f05f9c9-c8d1-46ea-b4b5-17789c436185/screen",
     "body": null
   },
   "response": {
     "status": 200,
     "body": {
       "state": {
-        "gameId": "c0cece33-5d46-4f78-b8c5-0cfb2406eb8e",
-        "status": "FAILED",
-        "elapsedHours": 72,
-        "day": 4,
-        "hour": 8,
-        "remainingHours": 168,
-        "night": false,
-        "stamina": 2,
-        "maxStamina": 10,
+        "gameId": "1f05f9c9-c8d1-46ea-b4b5-17789c436185",
+        "status": "SUCCESS",
+        "elapsedHours": 229,
+        "day": 10,
+        "hour": 21,
+        "remainingHours": 11,
+        "night": true,
+        "stamina": 1,
+        "maxStamina": 15,
         "cleanerAmount": 1,
-        "cleanerCapacity": 5,
+        "cleanerCapacity": 10,
         "inventoryCapacity": 4,
         "chestCapacity": 16,
         "inventory": [
           {
-            "batchId": 1656,
-            "materialId": 1,
-            "name": "철 조각",
-            "quantity": 2,
+            "batchId": 78,
+            "materialId": 5,
+            "name": "플라스틱 부품",
+            "quantity": 3,
             "storage": "INVENTORY",
-            "acquiredHour": 24,
-            "condition": "UNUSABLE",
-            "expiresInHours": null
+            "acquiredHour": 219,
+            "condition": "DIRTY",
+            "expiresInHours": 38
           }
         ],
         "chest": [
           {
-            "batchId": 1657,
-            "materialId": 2,
-            "name": "기어",
-            "quantity": 1,
+            "batchId": 70,
+            "materialId": 10,
+            "name": "신호 모듈",
+            "quantity": 2,
             "storage": "CHEST",
-            "acquiredHour": 24,
-            "condition": "UNUSABLE",
+            "acquiredHour": 171,
+            "condition": "CLEAN",
             "expiresInHours": null
           }
         ],
@@ -50,13 +50,13 @@
           {
             "partId": 1,
             "name": "엔진 시동 장치",
-            "repaired": false,
+            "repaired": true,
             "canCraft": false,
             "ingredients": [
               {
                 "materialId": 1,
                 "name": "철 조각",
-                "requiredQuantity": 3,
+                "requiredQuantity": 2,
                 "availableQuantity": 0
               },
               {
@@ -80,15 +80,41 @@
             ]
           },
           {
-            "partId": 3,
-            "name": "연료 공급 장치",
-            "repaired": false,
+            "partId": 2,
+            "name": "동력 전달 장치",
+            "repaired": true,
             "canCraft": false,
             "ingredients": [
               {
                 "materialId": 1,
                 "name": "철 조각",
                 "requiredQuantity": 2,
+                "availableQuantity": 0
+              },
+              {
+                "materialId": 2,
+                "name": "기어",
+                "requiredQuantity": 3,
+                "availableQuantity": 0
+              },
+              {
+                "materialId": 6,
+                "name": "고무 부품",
+                "requiredQuantity": 2,
+                "availableQuantity": 0
+              }
+            ]
+          },
+          {
+            "partId": 4,
+            "name": "냉각 장치",
+            "repaired": true,
+            "canCraft": false,
+            "ingredients": [
+              {
+                "materialId": 3,
+                "name": "구리 전선",
+                "requiredQuantity": 1,
                 "availableQuantity": 0
               },
               {
@@ -100,13 +126,13 @@
               {
                 "materialId": 6,
                 "name": "고무 부품",
-                "requiredQuantity": 3,
+                "requiredQuantity": 2,
                 "availableQuantity": 0
               },
               {
-                "materialId": 8,
-                "name": "필터",
-                "requiredQuantity": 1,
+                "materialId": 9,
+                "name": "내열 합금",
+                "requiredQuantity": 2,
                 "availableQuantity": 0
               }
             ]
@@ -114,13 +140,13 @@
           {
             "partId": 6,
             "name": "통신·항법 장치",
-            "repaired": false,
+            "repaired": true,
             "canCraft": false,
             "ingredients": [
               {
                 "materialId": 3,
                 "name": "구리 전선",
-                "requiredQuantity": 3,
+                "requiredQuantity": 2,
                 "availableQuantity": 0
               },
               {
@@ -139,96 +165,30 @@
                 "materialId": 10,
                 "name": "신호 모듈",
                 "requiredQuantity": 1,
-                "availableQuantity": 0
-              }
-            ]
-          },
-          {
-            "partId": 7,
-            "name": "기체 보강 장치",
-            "repaired": false,
-            "canCraft": false,
-            "ingredients": [
-              {
-                "materialId": 1,
-                "name": "철 조각",
-                "requiredQuantity": 4,
-                "availableQuantity": 0
-              },
-              {
-                "materialId": 6,
-                "name": "고무 부품",
-                "requiredQuantity": 2,
-                "availableQuantity": 0
-              },
-              {
-                "materialId": 9,
-                "name": "내열 합금",
-                "requiredQuantity": 3,
-                "availableQuantity": 0
+                "availableQuantity": 2
               }
             ]
           }
         ],
         "statistics": {
-          "explorations": 0,
-          "dayExplorations": 0,
-          "nightExplorations": 0,
-          "emptyExplorations": 0,
-          "collected": 0,
-          "cleaned": 0,
-          "discarded": 0,
-          "repairedParts": 0,
-          "diseaseCount": 0,
-          "treatmentCount": 0,
-          "medicalKitsUsed": 0,
-          "maxContamination": 0,
-          "stormExposureHours": 0
+          "explorations": 25,
+          "dayExplorations": 16,
+          "nightExplorations": 9,
+          "emptyExplorations": 1,
+          "collected": 53,
+          "cleaned": 30,
+          "discarded": 20,
+          "repairedParts": 4
         },
         "stackLimit": 6,
-        "medicalKitAmount": 1,
-        "medicalKitCapacity": 2,
-        "contamination": 100,
-        "diseased": true,
-        "treatmentRemainingHours": 0,
-        "consecutiveExplorations": 0,
-        "currentStorm": null,
-        "nextStorm": {
-          "startHour": 81,
-          "endHour": 82
-        },
-        "treatment": {
-          "allowed": false,
-          "unavailableReason": "종료된 게임입니다.",
-          "durationHours": 1,
-          "staminaCost": 0
-        },
         "escape": {
           "allowed": false,
           "unavailableReason": "종료된 게임입니다.",
           "durationHours": 0,
           "staminaCost": 0
         },
-        "failureReason": "UNTREATED_DISEASE",
-        "rulesVersion": 2,
-        "secrets": {
-          "keyAmount": 0,
-          "keyCapacity": 2,
-          "keyProbabilityPercent": 10,
-          "discoveryProbabilityPercent": 15,
-          "rooms": [],
-          "statistics": {
-            "discoveredRooms": 0,
-            "openedRooms": 0,
-            "unopenedRooms": 0,
-            "keysAcquired": 0,
-            "keysUsed": 0,
-            "goodOutcomes": 0,
-            "badOutcomes": 0,
-            "materialsCollected": 0,
-            "materialsLost": 0
-          }
-        }
+        "failureReason": null,
+        "rulesVersion": 2
       },
       "locations": [
         {
@@ -252,37 +212,39 @@
               "weight": 1
             }
           ],
-          "durationHours": 8,
-          "staminaCost": 4,
+          "durationHours": 7,
+          "staminaCost": 3,
           "rewards": [
             {
               "quantity": 0,
               "probabilityPercent": 5
             },
             {
-              "quantity": 1,
-              "probabilityPercent": 15
-            },
-            {
               "quantity": 2,
-              "probabilityPercent": 35
+              "probabilityPercent": 20
             },
             {
               "quantity": 3,
-              "probabilityPercent": 45
+              "probabilityPercent": 35
+            },
+            {
+              "quantity": 4,
+              "probabilityPercent": 40
             }
           ],
-          "cleanerProbabilityPercent": 50,
+          "cleanerProbabilityPercent": 100,
+          "cleanerRewards": [
+            {
+              "quantity": 1,
+              "probabilityPercent": 70
+            },
+            {
+              "quantity": 2,
+              "probabilityPercent": 30
+            }
+          ],
           "canExplore": false,
-          "unavailableReason": "종료된 게임입니다.",
-          "medicalKitReward": 0,
-          "baseContamination": 10,
-          "consecutiveContamination": 0,
-          "stormExposureHours": 0,
-          "stormContamination": 0,
-          "expectedContaminationIncrease": 10,
-          "diseaseProbabilityAfterExploration": 0,
-          "secretRoom": null
+          "unavailableReason": "종료된 게임입니다."
         },
         {
           "locationId": 2,
@@ -305,37 +267,39 @@
               "weight": 1
             }
           ],
-          "durationHours": 8,
-          "staminaCost": 4,
+          "durationHours": 7,
+          "staminaCost": 3,
           "rewards": [
             {
               "quantity": 0,
               "probabilityPercent": 5
             },
             {
-              "quantity": 1,
-              "probabilityPercent": 15
-            },
-            {
               "quantity": 2,
-              "probabilityPercent": 35
+              "probabilityPercent": 20
             },
             {
               "quantity": 3,
-              "probabilityPercent": 45
+              "probabilityPercent": 35
+            },
+            {
+              "quantity": 4,
+              "probabilityPercent": 40
             }
           ],
-          "cleanerProbabilityPercent": 50,
+          "cleanerProbabilityPercent": 100,
+          "cleanerRewards": [
+            {
+              "quantity": 1,
+              "probabilityPercent": 70
+            },
+            {
+              "quantity": 2,
+              "probabilityPercent": 30
+            }
+          ],
           "canExplore": false,
-          "unavailableReason": "종료된 게임입니다.",
-          "medicalKitReward": 0,
-          "baseContamination": 10,
-          "consecutiveContamination": 0,
-          "stormExposureHours": 0,
-          "stormContamination": 0,
-          "expectedContaminationIncrease": 10,
-          "diseaseProbabilityAfterExploration": 0,
-          "secretRoom": null
+          "unavailableReason": "종료된 게임입니다."
         },
         {
           "locationId": 3,
@@ -358,37 +322,39 @@
               "weight": 1
             }
           ],
-          "durationHours": 8,
-          "staminaCost": 4,
+          "durationHours": 7,
+          "staminaCost": 3,
           "rewards": [
             {
               "quantity": 0,
               "probabilityPercent": 5
             },
             {
-              "quantity": 1,
-              "probabilityPercent": 15
-            },
-            {
               "quantity": 2,
-              "probabilityPercent": 35
+              "probabilityPercent": 20
             },
             {
               "quantity": 3,
-              "probabilityPercent": 45
+              "probabilityPercent": 35
+            },
+            {
+              "quantity": 4,
+              "probabilityPercent": 40
             }
           ],
-          "cleanerProbabilityPercent": 50,
+          "cleanerProbabilityPercent": 100,
+          "cleanerRewards": [
+            {
+              "quantity": 1,
+              "probabilityPercent": 70
+            },
+            {
+              "quantity": 2,
+              "probabilityPercent": 30
+            }
+          ],
           "canExplore": false,
-          "unavailableReason": "종료된 게임입니다.",
-          "medicalKitReward": 0,
-          "baseContamination": 10,
-          "consecutiveContamination": 0,
-          "stormExposureHours": 0,
-          "stormContamination": 0,
-          "expectedContaminationIncrease": 10,
-          "diseaseProbabilityAfterExploration": 0,
-          "secretRoom": null
+          "unavailableReason": "종료된 게임입니다."
         },
         {
           "locationId": 4,
@@ -411,37 +377,39 @@
               "weight": 1
             }
           ],
-          "durationHours": 8,
-          "staminaCost": 4,
+          "durationHours": 7,
+          "staminaCost": 3,
           "rewards": [
             {
               "quantity": 0,
               "probabilityPercent": 5
             },
             {
-              "quantity": 1,
-              "probabilityPercent": 15
-            },
-            {
               "quantity": 2,
-              "probabilityPercent": 35
+              "probabilityPercent": 20
             },
             {
               "quantity": 3,
-              "probabilityPercent": 45
+              "probabilityPercent": 35
+            },
+            {
+              "quantity": 4,
+              "probabilityPercent": 40
             }
           ],
-          "cleanerProbabilityPercent": 50,
+          "cleanerProbabilityPercent": 100,
+          "cleanerRewards": [
+            {
+              "quantity": 1,
+              "probabilityPercent": 70
+            },
+            {
+              "quantity": 2,
+              "probabilityPercent": 30
+            }
+          ],
           "canExplore": false,
-          "unavailableReason": "종료된 게임입니다.",
-          "medicalKitReward": 0,
-          "baseContamination": 10,
-          "consecutiveContamination": 0,
-          "stormExposureHours": 0,
-          "stormContamination": 0,
-          "expectedContaminationIncrease": 10,
-          "diseaseProbabilityAfterExploration": 0,
-          "secretRoom": null
+          "unavailableReason": "종료된 게임입니다."
         },
         {
           "locationId": 5,
@@ -464,42 +432,44 @@
               "weight": 1
             }
           ],
-          "durationHours": 8,
-          "staminaCost": 4,
+          "durationHours": 7,
+          "staminaCost": 3,
           "rewards": [
             {
               "quantity": 0,
               "probabilityPercent": 5
             },
             {
-              "quantity": 1,
-              "probabilityPercent": 15
-            },
-            {
               "quantity": 2,
-              "probabilityPercent": 35
+              "probabilityPercent": 20
             },
             {
               "quantity": 3,
-              "probabilityPercent": 45
+              "probabilityPercent": 35
+            },
+            {
+              "quantity": 4,
+              "probabilityPercent": 40
             }
           ],
-          "cleanerProbabilityPercent": 50,
+          "cleanerProbabilityPercent": 100,
+          "cleanerRewards": [
+            {
+              "quantity": 1,
+              "probabilityPercent": 70
+            },
+            {
+              "quantity": 2,
+              "probabilityPercent": 30
+            }
+          ],
           "canExplore": false,
-          "unavailableReason": "종료된 게임입니다.",
-          "medicalKitReward": 0,
-          "baseContamination": 10,
-          "consecutiveContamination": 0,
-          "stormExposureHours": 0,
-          "stormContamination": 0,
-          "expectedContaminationIncrease": 10,
-          "diseaseProbabilityAfterExploration": 0,
-          "secretRoom": null
+          "unavailableReason": "종료된 게임입니다."
         },
         {
           "locationId": 6,
           "name": "병원",
-          "description": "의료 키트 1개 확정 및 필터와 플라스틱 부품",
+          "description": "필터와 플라스틱 부품을 찾을 수 있는 장소",
           "materials": [
             {
               "materialId": 5,
@@ -512,37 +482,39 @@
               "weight": 1
             }
           ],
-          "durationHours": 8,
-          "staminaCost": 4,
+          "durationHours": 7,
+          "staminaCost": 3,
           "rewards": [
             {
               "quantity": 0,
               "probabilityPercent": 5
             },
             {
-              "quantity": 1,
-              "probabilityPercent": 15
-            },
-            {
               "quantity": 2,
-              "probabilityPercent": 35
+              "probabilityPercent": 20
             },
             {
               "quantity": 3,
-              "probabilityPercent": 45
+              "probabilityPercent": 35
+            },
+            {
+              "quantity": 4,
+              "probabilityPercent": 40
             }
           ],
-          "cleanerProbabilityPercent": 50,
+          "cleanerProbabilityPercent": 100,
+          "cleanerRewards": [
+            {
+              "quantity": 1,
+              "probabilityPercent": 70
+            },
+            {
+              "quantity": 2,
+              "probabilityPercent": 30
+            }
+          ],
           "canExplore": false,
-          "unavailableReason": "종료된 게임입니다.",
-          "medicalKitReward": 1,
-          "baseContamination": 10,
-          "consecutiveContamination": 0,
-          "stormExposureHours": 0,
-          "stormContamination": 0,
-          "expectedContaminationIncrease": 10,
-          "diseaseProbabilityAfterExploration": 0,
-          "secretRoom": null
+          "unavailableReason": "종료된 게임입니다."
         }
       ],
       "actions": {
@@ -638,7 +610,7 @@
         ],
         "items": [
           {
-            "batchId": 1656,
+            "batchId": 78,
             "moveTo": "CHEST",
             "move": {
               "allowed": false,
@@ -653,7 +625,7 @@
               "unavailableCode": "GAME_ENDED",
               "unavailableReason": "종료된 게임에서는 행동할 수 없습니다.",
               "durationHours": 1,
-              "staminaCost": 1,
+              "staminaCost": 0,
               "projected": null
             },
             "discard": {
@@ -666,7 +638,7 @@
             }
           },
           {
-            "batchId": 1657,
+            "batchId": 70,
             "moveTo": "INVENTORY",
             "move": {
               "allowed": false,
@@ -681,7 +653,7 @@
               "unavailableCode": "GAME_ENDED",
               "unavailableReason": "종료된 게임에서는 행동할 수 없습니다.",
               "durationHours": 1,
-              "staminaCost": 1,
+              "staminaCost": 0,
               "projected": null
             },
             "discard": {
@@ -707,7 +679,18 @@
             }
           },
           {
-            "partId": 3,
+            "partId": 2,
+            "preview": {
+              "allowed": false,
+              "unavailableCode": "GAME_ENDED",
+              "unavailableReason": "종료된 게임에서는 행동할 수 없습니다.",
+              "durationHours": 3,
+              "staminaCost": 0,
+              "projected": null
+            }
+          },
+          {
+            "partId": 4,
             "preview": {
               "allowed": false,
               "unavailableCode": "GAME_ENDED",
@@ -727,27 +710,8 @@
               "staminaCost": 0,
               "projected": null
             }
-          },
-          {
-            "partId": 7,
-            "preview": {
-              "allowed": false,
-              "unavailableCode": "GAME_ENDED",
-              "unavailableReason": "종료된 게임에서는 행동할 수 없습니다.",
-              "durationHours": 3,
-              "staminaCost": 0,
-              "projected": null
-            }
           }
         ],
-        "treatment": {
-          "allowed": false,
-          "unavailableCode": "GAME_ENDED",
-          "unavailableReason": "종료된 게임에서는 행동할 수 없습니다.",
-          "durationHours": 1,
-          "staminaCost": 0,
-          "projected": null
-        },
         "escape": {
           "allowed": false,
           "unavailableCode": "GAME_ENDED",

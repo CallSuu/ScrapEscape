@@ -1,16 +1,13 @@
 export function resultSummary(state) {
   if (!state || !['SUCCESS', 'FAILED'].includes(state.status)) return null;
-  const statistics = state.statistics, secrets = state.secrets.statistics;
+  const statistics = state.statistics;
   return {
     title: state.status === 'SUCCESS' ? '탈출 성공' : '생존 실패',
-    reason: state.status === 'SUCCESS' ? '비행기를 수리하고 오염 도시를 벗어났습니다.' : state.failureReason === 'TIME_LIMIT' ? '생존 제한 시간 초과' : state.failureReason === 'UNTREATED_DISEASE' ? '질병 치료 기한 초과' : '탈출 준비를 마치지 못했습니다.',
+    reason: state.status === 'SUCCESS' ? '비행기를 수리하고 오염 도시를 벗어났습니다.' : state.failureReason === 'TIME_LIMIT' ? '생존 제한 시간 초과' : '탈출 준비를 마치지 못했습니다.',
     repaired: state.repairs.filter(p => p.repaired).map(p => p.name),
     stats: [
       ['일반 탐색', statistics.explorations], ['낮 탐색', statistics.dayExplorations], ['밤 탐색', statistics.nightExplorations], ['빈손 탐색', statistics.emptyExplorations],
       ['수집한 재료', statistics.collected], ['세척한 재료', statistics.cleaned], ['폐기한 재료', statistics.discarded],
-      ['질병 발생', statistics.diseaseCount], ['치료 횟수', statistics.treatmentCount], ['사용한 의료 키트', statistics.medicalKitsUsed], ['최고 오염도', statistics.maxContamination], ['폭풍 노출 시간', statistics.stormExposureHours],
-      ['발견한 방', secrets.discoveredRooms], ['개방한 방', secrets.openedRooms], ['남겨둔 방', secrets.unopenedRooms], ['얻은 열쇠', secrets.keysAcquired], ['사용한 열쇠', secrets.keysUsed],
-      ['좋은 방 결과', secrets.goodOutcomes], ['나쁜 방 결과', secrets.badOutcomes], ['방에서 얻은 재료', secrets.materialsCollected], ['방에서 잃은 재료', secrets.materialsLost]
     ]
   };
 }

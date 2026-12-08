@@ -81,18 +81,8 @@ class IdempotencyIntegrationTest {
     }
     @Test void completedResponseIsHistoricalAndReplayDoesNotChangeLatestState() throws Exception {
         var id=fresh();String firstKey=key();var first=rest(id,firstKey,1);rest(id,key(),3);
-        jdbc.update("INSERT INTO game_secret_room(game_id,location_id,discovered_hour) VALUES (?,1,4)",id.toString());
         var before=service.state(id);assertEquals(first,rest(id,firstKey,1));assertEquals(before,service.state(id));
-        assertEquals(4,service.state(id).elapsedHours());assertTrue(service.secretRoom(id,1).immediateAvailable());
-    }
-    @Test void failedDomainActionIsNotCachedAndCanBeRetriedAfterRecovery() throws Exception {
-        var id=fresh();String key=key();
-        mvc.perform(post(path(id)+"/treatments").header("Idempotency-Key",key)).andExpect(status().isConflict());
-        assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM api_request WHERE request_key=?",Integer.class,key));
-        jdbc.update("UPDATE game SET medical_kit_amount=1,contamination=100,diseased=TRUE,disease_started_hour=0 WHERE game_id=?",id.toString());
-        var first=mvc.perform(post(path(id)+"/treatments").header("Idempotency-Key",key)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        var second=mvc.perform(post(path(id)+"/treatments").header("Idempotency-Key",key)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertEquals(mapper.readTree(first),mapper.readTree(second));assertEquals(1,service.state(id).elapsedHours());assertEquals(40,service.state(id).contamination());assertEquals(0,service.state(id).medicalKitAmount());
+        assertEquals(4,service.state(id).elapsedHours());
     }
     @Test void successfulDeletionAndEndedEscapeCanBeReplayed() throws Exception {
         var id=fresh();jdbc.update("INSERT INTO item_batch(game_id,material_id,quantity,storage_type,acquired_hour,item_condition) VALUES (?,1,2,'INVENTORY',0,'DIRTY')",id.toString());

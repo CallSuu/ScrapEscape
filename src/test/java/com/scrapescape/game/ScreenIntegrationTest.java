@@ -34,37 +34,25 @@ class ScreenIntegrationTest {
     JsonNode item(JsonNode screen,long id){for(var i:screen.path("actions").path("items"))if(i.path("batchId").asLong()==id)return i;throw new AssertionError("missing batch");}
     void matches(JsonNode projection,UUID id){
         var state=json.valueToTree(service.state(id));
-        for(String key:List.of("elapsedHours","stamina","contamination","cleanerAmount","medicalKitAmount","diseased","status","failureReason"))assertEquals(state.get(key),projection.get(key),key);
+        for(String key:List.of("elapsedHours","stamina","cleanerAmount","status","failureReason"))assertEquals(state.get(key),projection.get(key),key);
     }
     @Test void initialScreenProvidesAllCardsAndEightRestChoicesWithoutMutation() throws Exception {
-        var id=fresh();jdbc.update("INSERT INTO game_secret_room(game_id,location_id,discovered_hour) VALUES (?,1,0)",id.toString());
+        var id=fresh();
         var before=service.state(id);var s=screen(id);assertEquals(6,s.path("locations").size());assertEquals(8,s.path("actions").path("rests").size());
-        assertEquals(4,s.path("actions").path("repairs").size());assertFalse(s.path("actions").path("treatment").path("allowed").asBoolean());
-        assertEquals("INSUFFICIENT_MEDICAL_KIT",s.path("actions").path("treatment").path("unavailableCode").asText());
-        assertEquals(before,service.state(id));assertTrue(service.secretRoom(id,1).immediateAvailable());
+        assertEquals(4,s.path("actions").path("repairs").size());assertFalse(s.path("actions").has("treatment"));
+        assertEquals(before,service.state(id));
     }
     @Test void restPreviewCapsRecoveryAndMatchesExecutedAction() throws Exception {
-        var id=fresh();jdbc.update("UPDATE game SET stamina=8,contamination=25,consecutive_explorations=3 WHERE game_id=?",id.toString());
+        var id=fresh();jdbc.update("UPDATE game SET stamina=8 WHERE game_id=?",id.toString());
         var rests=screen(id).path("actions").path("rests");
         assertEquals(11,rests.get(2).path("preview").path("projected").path("stamina").asInt());
-        assertEquals(10,rests.get(2).path("preview").path("projected").path("contamination").asInt());
-        var p=rests.get(5).path("preview").path("projected");assertEquals(15,p.path("stamina").asInt());assertEquals(0,p.path("contamination").asInt());
-        service.rest(id,6);matches(p,id);assertEquals(0,service.state(id).consecutiveExplorations());
+        var p=rests.get(5).path("preview").path("projected");assertEquals(15,p.path("stamina").asInt());
+        service.rest(id,6);matches(p,id);
     }
-    @Test void deadlinesWarnWithoutBlockingAndKeepTimeLimitPriority() throws Exception {
-        var id=fresh();jdbc.update("UPDATE game SET elapsed_hours=239,diseased=TRUE,disease_started_hour=167 WHERE game_id=?",id.toString());
+    @Test void deadlineWarnsWithoutBlocking() throws Exception {
+        var id=fresh();jdbc.update("UPDATE game SET elapsed_hours=239 WHERE game_id=?",id.toString());
         var rest=screen(id).path("actions").path("rests").get(0).path("preview");assertTrue(rest.path("allowed").asBoolean());
         assertEquals("TIME_LIMIT",rest.path("projected").path("failureReason").asText());service.rest(id,1);matches(rest.path("projected"),id);
-    }
-    @Test void treatmentAtDiseaseDeadlineDoesNotPromiseCureOrConsumeKit() throws Exception {
-        var id=fresh();jdbc.update("UPDATE game SET elapsed_hours=71,diseased=TRUE,disease_started_hour=0,contamination=100,medical_kit_amount=1 WHERE game_id=?",id.toString());
-        var p=screen(id).path("actions").path("treatment").path("projected");assertEquals("UNTREATED_DISEASE",p.path("failureReason").asText());
-        assertEquals(1,p.path("medicalKitAmount").asInt());assertTrue(p.path("diseased").asBoolean());service.treat(id);matches(p,id);
-    }
-    @Test void timelyTreatmentPreviewMatchesCure() throws Exception {
-        var id=fresh();jdbc.update("UPDATE game SET diseased=TRUE,disease_started_hour=0,contamination=100,medical_kit_amount=1 WHERE game_id=?",id.toString());
-        var p=screen(id).path("actions").path("treatment").path("projected");assertEquals(40,p.path("contamination").asInt());assertFalse(p.path("diseased").asBoolean());
-        service.treat(id);matches(p,id);
     }
     @Test void cleaningAtFortyEightProtectsChosenBatchAndWarnsAboutOthers() throws Exception {
         var id=fresh();long a=batch(id,1,2,"DIRTY","INVENTORY",0),b=batch(id,2,1,"DIRTY","CHEST",0);

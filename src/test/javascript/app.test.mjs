@@ -31,10 +31,7 @@ test('all mutation commands map to existing backend routes and payloads',async()
   [{type:'DISCARD_ITEM',batchId:3},'DELETE','/items/3',undefined],
   [{type:'REPAIR_PART',partId:2},'POST','/repairs/2',undefined],
   [{type:'REST',hours:6},'POST','/rests',{hours:6}],
-  [{type:'TREAT'},'POST','/treatments',undefined],
   [{type:'ESCAPE'},'POST','/escape',undefined],
-  [{type:'DEFER_ROOM',locationId:2},'POST','/secret-rooms/2/defer',undefined],
-  [{type:'OPEN_ROOM',locationId:2,mode:'REVISIT'},'POST','/secret-rooms/2/open',{mode:'REVISIT'}]
  ];
  for(const [command,method,path,body] of cases){const before=calls.length;assert.equal((await c.dispatch(command)).ok,true);const sent=calls[before];assert.equal(sent.path,base+path);assert.equal(sent.method,method);assert.deepEqual(sent.body===undefined?undefined:JSON.parse(sent.body),body);assert.ok(sent.headers['Idempotency-Key']);}
 });
@@ -60,17 +57,6 @@ test('terminal snapshot opens result once and closing does not cause repeated re
 test('starting a different game resets previous panel and selections at host boundary',async()=>{
  const {c,screen}=setup();await c.dispatch({type:'START_GAME'});await c.navigate({name:'exploration'});
  await c.dispatch({type:'START_GAME'});screen.state.gameId='22222222-2222-4222-8222-222222222222';await c.dispatch({type:'START_GAME'});assert.equal(c.getPanel(),null);assert.equal(c.getScreen().state.gameId,screen.state.gameId);
-});
-test('closing an immediate room twice sends defer once',async()=>{
- const {c,screen,calls}=setup();screen.state.secrets.rooms=[{locationId:1,opened:false,immediateAvailable:true}];await c.dispatch({type:'START_GAME'});
- await c.navigate({name:'secret-room',locationId:1});await Promise.all([c.navigate(null),c.navigate(null)]);
- assert.equal(calls.filter(x=>x.path.endsWith('/secret-rooms/1/defer')).length,1);assert.equal(c.getPanel(),null);
-});
-test('closing a room during an uncertain request never adds a defer request',async()=>{
- let broken=false;const {c,screen,calls}=setup({fetch:async(path,o,s)=>{if(broken&&o.method!=='GET')throw new TypeError('lost');return reply(o.method==='GET'?s:s.state);}});
- screen.state.secrets.rooms=[{locationId:1,opened:false,immediateAvailable:true}];await c.dispatch({type:'START_GAME'});await c.navigate({name:'secret-room',locationId:1});
- broken=true;await c.dispatch({type:'OPEN_ROOM',locationId:1,mode:'IMMEDIATE'});await c.navigate(null);
- assert.equal(c.getFlags().hasPending,true);assert.equal(calls.filter(x=>x.path.endsWith('/defer')).length,0);
 });
 test('one server error produces one message, including client precondition errors',async()=>{
  let broken=false;const {c,messages}=setup({fetch:async(path,o,s)=>broken?reply({code:'INSUFFICIENT_STAMINA',message:'체력 부족'},409):reply(o.method==='GET'?s:s.state)});
@@ -118,12 +104,6 @@ test('exploration opens reward screen and confirmation returns to exploration wi
  assert.equal(c.getPanel().name,'exploration-result');assert.equal(c.getPanel().locationId,6);const before=calls.length;
  const result=await c.dispatch({type:'ACK_EXPLORATION_RESULT'});assert.equal(result.ok,true);assert.deepEqual(c.getPanel(),{name:'exploration'});assert.equal(calls.length,before);
 });
-test('discovery choice waits until loot confirmation and neither confirmation nor reading uses a key',async()=>{
- const {c,screen,calls}=setup({fetch:async(path,o,s)=>o.method==='GET'?reply(s):path==='/api/games'?reply(s.state):reply({message:'발견',state:s.state,loot:{materials:[]},secretFindings:{roomDiscovered:true,roomLocationId:1,keysAdded:0}})});
- screen.state.secrets.keyAmount=1;screen.state.secrets.rooms=[{locationId:1,opened:false,immediateAvailable:true}];
- await c.dispatch({type:'START_GAME'});await c.navigate({name:'exploration'});await c.dispatch({type:'EXPLORE',locationId:1});assert.equal(c.getPanel().name,'exploration-result');
- const before=calls.length;await c.dispatch({type:'ACK_EXPLORATION_RESULT'});assert.equal(c.getPanel().name,'secret-room');assert.equal(c.getPanel().fromDiscovery,true);assert.equal(calls.length,before);assert.equal(c.getScreen().state.secrets.keyAmount,1);
-});
 test('uncertain exploration retry preserves location and opens exactly one reward screen',async()=>{
  let attempts=0;const {c,panels}=setup({fetch:async(path,o,s)=>{if(o.method==='GET')return reply(s);if(path==='/api/games')return reply(s.state);if(++attempts===1)throw new TypeError('lost');return reply({message:'보상',state:s.state,loot:{materials:[]}});}});
  await c.dispatch({type:'START_GAME'});await c.navigate({name:'exploration'});await c.dispatch({type:'EXPLORE',locationId:4});await c.dispatch({type:'RETRY'});
@@ -137,11 +117,6 @@ test('failed expedition shows its loot before final ending, then confirmation op
  const {c}=setup({fetch:async(path,o,s)=>{if(o.method==='GET')return reply(s);if(path==='/api/games')return reply(s.state);s.state.status='FAILED';s.state.failureReason='TIME_LIMIT';return reply({message:'기한초과',state:s.state,loot:{materials:[]}});}});
  await c.dispatch({type:'START_GAME'});await c.dispatch({type:'EXPLORE',locationId:1});assert.equal(c.getPanel().name,'exploration-result');await c.dispatch({type:'ACK_EXPLORATION_RESULT'});assert.equal(c.getPanel().name,'result');
 });
-test('room admission returns a room reward screen and later deferral returns exploration once',async()=>{
- const {c,screen,calls}=setup();screen.state.secrets.rooms=[{locationId:1,opened:false,immediateAvailable:false}];await c.dispatch({type:'START_GAME'});await c.navigate({name:'secret-room',locationId:1});
- await c.dispatch({type:'OPEN_ROOM',locationId:1,mode:'REVISIT'});assert.equal(c.getPanel().name,'exploration-result');assert.equal(c.getPanel().activity,'OPEN_ROOM');await c.dispatch({type:'ACK_EXPLORATION_RESULT'});assert.deepEqual(c.getPanel(),{name:'exploration'});
- await c.navigate({name:'secret-room',locationId:1});await c.dispatch({type:'DEFER_ROOM',locationId:1});assert.deepEqual(c.getPanel(),{name:'exploration'});assert.equal(calls.filter(r=>r.path.endsWith('/defer')).length,1);
-});
 test('receipt survives a successful expedition whose screen refresh needs retry without repeating POST',async()=>{
  let failRefresh=false,explorationPosts=0;const {c,panels}=setup({fetch:async(path,o,s)=>{
   if(o.method==='GET'){if(failRefresh){failRefresh=false;throw new TypeError('snapshot unavailable');}return reply(s);}
@@ -154,7 +129,7 @@ test('receipt survives a successful expedition whose screen refresh needs retry 
 });
 test('camp actions and aircraft are accepted navigation targets and Back returns camp without mutations',async()=>{
  const {c,calls}=setup();await c.dispatch({type:'START_GAME'});await c.navigate({name:'safe-zone'});
- for(const target of [{name:'camp-action',area:'storage'},{name:'camp-action',area:'rest'},{name:'camp-action',area:'treatment'},{name:'aircraft-repair'}]){const before=calls.filter(x=>x.method!=='GET').length;await c.navigate(target);assert.deepEqual(c.getPanel(),target);await c.navigate(null);assert.deepEqual(c.getPanel(),{name:'safe-zone'});assert.equal(calls.filter(x=>x.method!=='GET').length,before);}
+ for(const target of [{name:'camp-action',area:'storage'},{name:'camp-action',area:'rest'},{name:'aircraft-repair'}]){const before=calls.filter(x=>x.method!=='GET').length;await c.navigate(target);assert.deepEqual(c.getPanel(),target);await c.navigate(null);assert.deepEqual(c.getPanel(),{name:'safe-zone'});assert.equal(calls.filter(x=>x.method!=='GET').length,before);}
  await c.navigate(null);assert.equal(c.getPanel(),null);
 });
 test('invalid camp area is rejected instead of mounting controls',async()=>{const {c}=setup();await c.dispatch({type:'START_GAME'});await c.navigate({name:'safe-zone'});await c.navigate({name:'camp-action',area:'anything'});assert.deepEqual(c.getPanel(),{name:'safe-zone'});});
@@ -172,11 +147,13 @@ test('building confirmation is informational until explicit selection and Back s
 test('closing building confirmation offline returns to the city without a request',async()=>{
  let offline=false;const {c,calls}=setup({fetch:async(path,o,s)=>{if(o.method==='GET'){if(offline)throw new TypeError('offline');return reply(s);}return reply(s.state,201);}});await c.dispatch({type:'START_GAME'});await c.navigate({name:'exploration-choice',locationId:2});offline=true;const before=calls.length;await c.navigate(null);assert.deepEqual(c.getPanel(),{name:'exploration'});assert.equal(calls.length,before);
 });
-test('storage and aircraft actions stay open while rest and treatment return to camp',async()=>{
+test('storage and aircraft actions stay open while rest returns to camp',async()=>{
  const {c}=setup();await c.dispatch({type:'START_GAME'});
  for(const command of [{type:'MOVE_ITEM',batchId:1,storage:'CHEST'},{type:'CLEAN_ITEM',batchId:1},{type:'DISCARD_ITEM',batchId:1}]){await c.navigate({name:'camp-action',area:'storage'});assert.equal((await c.dispatch(command)).ok,true);assert.deepEqual(c.getPanel(),{name:'camp-action',area:'storage'});}
  await c.navigate({name:'aircraft-repair'});await c.dispatch({type:'REPAIR_PART',partId:1});assert.deepEqual(c.getPanel(),{name:'aircraft-repair'});
- for(const command of [{type:'REST',hours:6},{type:'TREAT'}]){await c.navigate({name:'camp-action',area:command.type==='REST'?'rest':'treatment'});await c.dispatch(command);assert.deepEqual(c.getPanel(),{name:'safe-zone'});}
+ await c.navigate({name:'camp-action',area:'rest'});
+ await c.dispatch({type:'REST',hours:6});
+ assert.deepEqual(c.getPanel(),{name:'safe-zone'});
 });
 test('bulk movement is one mutation and keeps the storage window after snapshot confirmation',async()=>{const {c,calls}=setup();await c.dispatch({type:'START_GAME'});await c.navigate({name:'camp-action',area:'storage'});const before=calls.length;const r=await c.dispatch({type:'MOVE_ITEMS',batchIds:[4,7],storage:'CHEST'});assert.equal(r.ok,true);assert.deepEqual(c.getPanel(),{name:'camp-action',area:'storage'});const mutations=calls.slice(before).filter(x=>x.method!=='GET');assert.equal(mutations.length,1);assert.ok(mutations[0].path.endsWith('/items/storage'));assert.deepEqual(JSON.parse(mutations[0].body),{batchIds:[4,7],storage:'CHEST'});});
 test('failed action and confirmed uncertain bulk retry both keep storage open',async()=>{let mode='domain';const {c}=setup({fetch:async(path,o,s)=>{if(o.method==='GET')return reply(s);if(path==='/api/games')return reply(s.state,201);if(mode==='domain')return reply({code:'STORAGE_FULL',message:'공간 부족'},409);if(mode==='network')throw new TypeError('lost');return reply({state:s.state,message:'완료'});}});await c.dispatch({type:'START_GAME'});await c.navigate({name:'camp-action',area:'storage'});await c.dispatch({type:'MOVE_ITEMS',batchIds:[1,2],storage:'CHEST'});assert.equal(c.getPanel().name,'camp-action');mode='network';await c.dispatch({type:'MOVE_ITEMS',batchIds:[1,2],storage:'CHEST'});assert.equal(c.getPanel().name,'camp-action');assert.equal(c.getFlags().hasPending,true);mode='ok';await c.dispatch({type:'RETRY'});assert.deepEqual(c.getPanel(),{name:'camp-action',area:'storage'});});

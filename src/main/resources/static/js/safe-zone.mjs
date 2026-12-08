@@ -62,17 +62,10 @@ export function actionSummary(preview, screen) {
     const signed = n => n >= 0 ? '+' + n : String(n);
     texts.push('완료 ' + (Math.floor((8 + p.elapsedHours) / 24) + 1) + '일 · ' + String((8 + p.elapsedHours) % 24).padStart(2, '0') + ':00');
     if (p.stamina !== screen.state.stamina) texts.push('체력 ' + signed(p.stamina - screen.state.stamina));
-    if (p.contamination !== screen.state.contamination) texts.push('오염 ' + signed(p.contamination - screen.state.contamination));
     if (p.expiringBatchIds.length) texts.push('다른 미세척 재료 ' + p.expiringBatchIds.length + '묶음 사용 불가 예정');
-    if (p.status === 'FAILED') texts.push('⚠ ' + (p.failureReason === 'UNTREATED_DISEASE' ? '질병 치료 기한 초과' : '생존 제한 시간 초과') + '로 생존 실패 예정');
+    if (p.status === 'FAILED') texts.push('⚠ ' + '생존 제한 시간 초과' + '로 생존 실패 예정');
   }
   return texts.join(' · ');
-}
-
-export function treatmentSummary(preview, screen) {
-  const summary = actionSummary(preview, screen), p = preview?.projected;
-  if (!p || !screen) return summary;
-  return summary + ' · 키트 ' + screen.state.medicalKitAmount + ' → ' + p.medicalKitAmount + ' · ' + (p.diseased ? '질병 유지' : screen.state.diseased ? '질병 제거' : '질병 없음');
 }
 
 export function createSafeZoneView(root, context) {
@@ -81,8 +74,7 @@ export function createSafeZoneView(root, context) {
   let gameId = null, selectedIds = new Set(), discardIds = [], hours = 6, gridSignature = '', repairSignature = '';
   root.innerHTML = `<section class="se-safe" aria-label="비행기 안전지대">
     <aside class="se-safe__survival"><section><h3>생존 상태</h3><p data-info="status"></p><p data-info="supplies"></p></section>
-      <section class="se-safe__rest"><h3><span class="se-safe__space-icon" aria-hidden="true">☾</span>휴식 공간</h3><label>휴식 시간 <select data-action="hours" aria-label="휴식 시간"></select></label><p class="se-safe__muted">6시간 이상 휴식 시 체력 회복 보너스 · 시간당 오염도 5 감소</p><p data-info="rest-preview"></p><button type="button" data-action="rest">휴식하기</button><p class="se-safe__reason" data-info="rest-reason"></p></section>
-      <section class="se-safe__treatment"><h3><img class="se-item-icon" src="/assets/items/medical.svg" alt="">치료 공간</h3><p class="se-safe__muted">정상 치료 시 키트 1개 · 질병 제거 · 오염 최대60 감소</p><p data-info="treat-preview"></p><button type="button" data-action="treat">의료 키트 사용</button><p class="se-safe__reason" data-info="treat-reason"></p></section>
+      <section class="se-safe__rest"><h3><span class="se-safe__space-icon" aria-hidden="true">☾</span>휴식 공간</h3><label>휴식 시간 <select data-action="hours" aria-label="휴식 시간"></select></label><p class="se-safe__muted">6시간 이상 휴식 시 체력 회복 보너스</p><p data-info="rest-preview"></p><button type="button" data-action="rest">휴식하기</button><p class="se-safe__reason" data-info="rest-reason"></p></section>
     </aside>
     <section class="se-safe__storage"><h3 data-info="inventory-count"></h3><div class="se-safe__slots" data-grid="inventory"></div><h3 data-info="chest-count"></h3><div class="se-safe__slots se-safe__slots--chest" data-grid="chest"></div>
       <section class="se-safe__selection" aria-live="polite"><h3 data-info="selected">재료를 선택하세요</h3><p data-info="item-detail"></p><div class="se-safe__item-actions"><button type="button" data-action="move">이동</button><button type="button" data-action="clean">세척</button><button type="button" data-action="discard">폐기</button></div><p data-info="clean-preview"></p><p class="se-safe__reason" data-info="item-reason"></p>
@@ -111,7 +103,6 @@ export function createSafeZoneView(root, context) {
     if (flags.busy || flags.hasPending) return;
     let command, preview;
     if (action === 'rest') { command = { type: 'REST', hours }; preview = screen.actions.rests.find(r => r.hours === hours)?.preview; }
-    if (action === 'treat') { command = { type: 'TREAT' }; preview = screen.actions.treatment; }
     if (action === 'escape') { command = { type: 'ESCAPE' }; preview = screen.actions.escape; }
     if (action === 'repair') { const partId = Number(target.dataset.part); command = { type: 'REPAIR_PART', partId }; preview = screen.actions.repairs.find(r => r.partId === partId)?.preview; }
     if (action === 'move') { preview = selectedMoveAvailability(screen,[...selectedIds]); command = selectedIds.size>1?{type:'MOVE_ITEMS',batchIds:[...selectedIds],storage:preview.storage}:{type:'MOVE_ITEM',batchId:selectedId,storage:preview.storage}; }
@@ -137,11 +128,10 @@ export function createSafeZoneView(root, context) {
       const clean = selectedCareAvailability(screen,[...selectedIds],'clean');
       const discard = selectedCareAvailability(screen,[...selectedIds],'discard');
       button('hours').value = String(hours);
-      info('status').textContent = '체력 ' + s.stamina + '/' + s.maxStamina + ' · 오염 ' + s.contamination + '/100 · 연속 탐색 ' + s.consecutiveExplorations + '회' + (s.diseased ? '\n질병 · 치료까지 ' + s.treatmentRemainingHours + '시간' : '\n질병 없음');
-      info('supplies').textContent = '세척액 ' + s.cleanerAmount + '/' + s.cleanerCapacity + ' · 키트 ' + s.medicalKitAmount + '/' + s.medicalKitCapacity + ' · 열쇠 ' + s.secrets.keyAmount + '/' + s.secrets.keyCapacity;
+      info('status').textContent = '체력 ' + s.stamina + '/' + s.maxStamina;
+      info('supplies').textContent = '세척액 ' + s.cleanerAmount + '/' + s.cleanerCapacity;
       const rest = screen.actions.rests.find(r => r.hours === hours)?.preview;
       info('rest-preview').textContent = restSummary(rest, screen); apply('rest', rest, flags, 'rest-reason');
-      info('treat-preview').textContent = treatmentSummary(screen.actions.treatment, screen); apply('treat', screen.actions.treatment, flags, 'treat-reason');
       info('inventory-count').textContent = '휴대 인벤토리 ' + s.inventory.length + '/' + s.inventoryCapacity;
       info('chest-count').textContent = '비행기 보관함 ' + s.chest.length + '/' + s.chestCapacity;
       const signature = JSON.stringify([s.inventory, s.chest, s.inventoryCapacity, s.chestCapacity]);

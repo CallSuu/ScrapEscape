@@ -4,7 +4,7 @@ spring:
   config:
     import: optional:file:./application-local.properties
   datasource:
-    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/scrap_escape?serverTimezone=Asia/Seoul&characterEncoding=UTF-8}
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/scrap_escape_presentation?serverTimezone=Asia/Seoul&characterEncoding=UTF-8}
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:}
   jackson:

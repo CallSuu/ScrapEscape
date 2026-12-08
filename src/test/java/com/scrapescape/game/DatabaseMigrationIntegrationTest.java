@@ -67,7 +67,7 @@ class DatabaseMigrationIntegrationTest {
             db.update("INSERT INTO game(game_id,rules_version,elapsed_hours,stamina,contamination) VALUES (?,2,12,7,25)",id);
             db.update("UPDATE game SET cleaner_amount=4 WHERE game_id=?",id);
             db.update("INSERT INTO item_batch(game_id,material_id,quantity,storage_type,acquired_hour,item_condition) VALUES (?,1,4,'INVENTORY',6,'DIRTY')",id);
-            var flyway=Flyway.configure().dataSource(target).load();assertEquals(6,flyway.migrate().migrationsExecuted);
+            var flyway=Flyway.configure().dataSource(target).load();assertEquals(7,flyway.migrate().migrationsExecuted);
             assertEquals(0,db.queryForObject("SELECT secret_key_amount FROM game WHERE game_id=?",Integer.class,id));
             assertEquals(12,db.queryForObject("SELECT elapsed_hours FROM game WHERE game_id=?",Integer.class,id));
             assertEquals(7,db.queryForObject("SELECT stamina FROM game WHERE game_id=?",Integer.class,id));
@@ -91,7 +91,7 @@ class DatabaseMigrationIntegrationTest {
                 db.update("INSERT INTO game_recipe SELECT ?,part_id,material_id,required_quantity FROM recipe WHERE part_id IN (1,2)",id);
             }
             db.update("UPDATE game SET status='FAILED',failure_reason='TIME_LIMIT' WHERE game_id=?",ended);
-            assertEquals(2,Flyway.configure().dataSource(target).load().migrate().migrationsExecuted);
+            assertEquals(3,Flyway.configure().dataSource(target).load().migrate().migrationsExecuted);
             assertEquals(8,db.queryForObject("SELECT cleaner_amount FROM game WHERE game_id=?",Integer.class,active));assertEquals(12,db.queryForObject("SELECT elapsed_hours FROM game WHERE game_id=?",Integer.class,active));
             assertEquals(7,db.queryForObject("SELECT SUM(required_quantity) FROM game_recipe WHERE game_id=? AND part_id=2",Integer.class,active));
             assertEquals(8,db.queryForObject("SELECT SUM(required_quantity) FROM game_recipe WHERE game_id=? AND part_id=1",Integer.class,active));

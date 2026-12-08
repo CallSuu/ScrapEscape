@@ -18,7 +18,6 @@
 .se-receipt__details p { margin:3px 0; }
 .se-receipt__details p:empty { display:none; }
 .se-receipt__left,.se-receipt__caps { color:#f0d09b; padding-left:8px; border-left:2px solid #c8a96e; }
-.se-receipt__loss { color:#f0aaa0; padding-left:8px; border-left:2px solid #d58b80; }
 .se-receipt__message { color:#bdcbbb; }
 .se-receipt__confirm { align-self:center; min-width:240px; min-height:44px; background:linear-gradient(#c0d79b,#9fbb79); border-color:#d1dfb8; color:#1b2b19; font-weight:700; }
 @media(max-height:760px) { .se-receipt { padding:14px 20px; gap:9px; } .se-receipt__title { font-size:23px; } .se-receipt__item { min-height:136px; padding:8px; gap:4px; } .se-receipt__icon .se-item-icon { width:44px; height:44px; } .se-receipt__count { font-size:26px; } .se-receipt__details { max-height:90px; font-size:11px; padding:7px 10px; } }
